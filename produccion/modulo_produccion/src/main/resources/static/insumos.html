@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OPACRE - Gestión de Insumos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon-32x32.png">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --surface2: #121212;
+      --border: #222222;
+      --accent-blue: #2196F3;
+      --accent-green: #4CAF50;
+      --accent-red: #f44336;
+      --text: #ffffff;
+      --text-muted: #666666;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      background-image: radial-gradient(circle at top right, #111 0%, #000 100%);
+    }
+
+    /* --- Header --- */
+    .header {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 15px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .header-brand { display: flex; align-items: center; gap: 14px; }
+    .header-icon {
+      width: 32px; height: 32px;
+      background: var(--text);
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 2px;
+    }
+    .header-icon svg { width: 18px; height: 18px; color: #000; }
+    .header h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.2rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      border-bottom: 2px solid var(--text);
+      line-height: 1; padding-bottom: 4px;
+    }
+    .header-stats { display: flex; gap: 28px; }
+    .stat-pill { font-family: 'JetBrains Mono', monospace; font-size: .7rem; color: var(--text-muted); text-transform: uppercase; }
+    .stat-pill span { color: var(--accent-blue); font-weight: 700; }
+
+    /* --- Layout --- */
+    .layout { display: grid; grid-template-columns: 360px 1fr; min-height: calc(100vh - 70px); }
+
+    /* --- Sidebar --- */
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 25px;
+      display: flex; flex-direction: column; gap: 20px;
+    }
+    .form-title {
+      font-family: 'Cinzel', serif; font-size: .8rem;
+      color: var(--accent-blue); border-bottom: 1px solid var(--border);
+      padding-bottom: 10px; margin-bottom: 10px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 8px; }
+    .form-group label {
+      font-size: .65rem; font-weight: 600;
+      text-transform: uppercase; color: var(--text-muted);
+      letter-spacing: 0.05em;
+    }
+    .form-group input, .form-group select {
+      background: #000; border: 1px solid var(--border);
+      color: #fff; font-family: 'Inter', sans-serif; font-size: 0.85rem;
+      padding: 12px; outline: none; transition: border-color 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus { border-color: var(--accent-blue); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .btn-guardar {
+      background: var(--text) !important; color: #000 !important; border: none !important;
+      font-family: 'Cinzel', serif !important; font-size: .8rem !important; font-weight: 700 !important;
+      padding: 14px !important; cursor: pointer; margin-top: 10px;
+      transition: 0.2s; text-transform: uppercase;
+    }
+    .btn-guardar:hover { background: var(--accent-green) !important; }
+
+    /* --- Main Content --- */
+    .main { padding: 30px; display: flex; flex-direction: column; gap: 24px; }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; }
+    .search-wrap { position: relative; width: 100%; max-width: 400px; }
+    .search-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); width: 16px; }
+    .search-wrap input {
+      background: var(--surface); border: 1px solid var(--border); color: #fff;
+      padding: 10px 10px 10px 40px; width: 100%; outline: none; font-size: .85rem;
+    }
+
+    /* --- Tabla --- */
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      font-family: 'JetBrains Mono', monospace; font-size: .6rem;
+      color: var(--text-muted); padding: 15px;
+      text-align: left; border-bottom: 2px solid var(--border);
+      text-transform: uppercase; letter-spacing: 0.1em;
+    }
+    tbody td { padding: 15px; font-size: .85rem; border-bottom: 1px solid var(--border); }
+    tbody tr:hover { background: var(--surface2); }
+
+    /* Badges & Actions */
+    .badge {
+      font-family: 'JetBrains Mono', monospace; font-size: .6rem;
+      padding: 4px 10px; border: 1px solid; text-transform: uppercase;
+    }
+    .badge-activo { border-color: var(--accent-green); color: var(--accent-green); }
+    .badge-inactivo { border-color: var(--accent-red); color: var(--accent-red); }
+
+    .btn-action {
+      background: transparent; border: 1px solid var(--border); color: var(--text-muted);
+      width: 32px; height: 32px; cursor: pointer; transition: 0.2s;
+    }
+    .btn-action:hover.del { border-color: var(--accent-red); color: var(--accent-red); }
+
+    /* Toast & Empty State */
+    .empty-state { text-align: center; padding: 60px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; font-size: .8rem; }
+    #toast {
+      position: fixed; bottom: 30px; right: 30px;
+      background: #111; border-left: 4px solid var(--accent-blue);
+      color: #fff; font-family: 'JetBrains Mono', monospace; font-size: .75rem;
+      padding: 15px 25px; box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+      opacity: 0; pointer-events: none; transition: 0.3s;
+    }
+    #toast.show { opacity: 1; transform: translateY(-10px); }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-brand">
+    <div class="header-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/>
+        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+      </svg>
+    </div>
+    <h1>Inventario Insumos</h1>
+  </div>
+  <div class="header-stats">
+    <div class="stat-pill">Stock Total: <span id="statTotal">0</span></div>
+    <div class="stat-pill">Operativos: <span id="statActivos">0</span></div>
+  </div>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="form-title">◆ Registro de Material</div>
+    <div class="form-group">
+      <label>Identificador (SKU)</label>
+      <input type="text" id="codigo" placeholder="INS-XXXX">
+    </div>
+    <div class="form-group">
+      <label>Descripción Técnica</label>
+      <input type="text" id="nombre" placeholder="Nombre del material">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Precio Unit.</label>
+        <input type="number" id="precio_unitario" placeholder="0.00" step="0.01">
+      </div>
+      <div class="form-group">
+        <label>Stock Inicial</label>
+        <input type="number" id="cantidad" placeholder="0">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Estado de Disponibilidad</label>
+      <select id="estado">
+        <option value="">Seleccionar...</option>
+        <option value="Activo">Activo</option>
+        <option value="Inactivo">Inactivo</option>
+      </select>
+    </div>
+    <button class="btn-guardar" onclick="agregarInsumo()">Confirmar Entrada</button>
+  </aside>
+
+  <main class="main">
+    <div class="toolbar">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="buscar" placeholder="Filtrar por código o nombre..." oninput="filtrar()">
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+        <tr>
+          <th>SKU / CÓDIGO</th>
+          <th>DESCRIPCIÓN</th>
+          <th>VALOR UNIT.</th>
+          <th>CANTIDAD</th>
+          <th>ESTADO</th>
+          <th>GESTIÓN</th>
+        </tr>
+        </thead>
+        <tbody id="insumoTableBody">
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  // URL de tu API Local
+  const API = "http://localhost:8081/api/insumos";
+  let cache = [];
+  let toastTimer;
+
+  async function cargarInsumos() {
+    try {
+      const r = await fetch(API);
+      cache = await r.json();
+      renderTabla();
+      actualizarStats();
+    } catch(e) {
+      document.getElementById("insumoTableBody").innerHTML = `<tr><td colspan="6"><div class="empty-state">ERROR DE CONEXIÓN CON SERVIDOR</div></td></tr>`;
+    }
+  }
+
+  async function agregarInsumo() {
+    const codigo = document.getElementById("codigo").value.trim();
+    const nombre = document.getElementById("nombre").value.trim();
+    const precio = document.getElementById("precio_unitario").value;
+    const cantidad = document.getElementById("cantidad").value;
+    const estado = document.getElementById("estado").value;
+
+    if (!codigo || !nombre || !precio || !cantidad || !estado) {
+      toast("ERROR: Datos incompletos", "var(--accent-red)");
+      return;
+    }
+
+    try {
+      const res = await fetch(API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          codigo,
+          nombre,
+          precioUnitario: parseFloat(precio),
+          cantidad: parseInt(cantidad),
+          estado
+        })
+      });
+
+      if (res.ok) {
+        ["codigo","nombre","precio_unitario","cantidad"].forEach(id => document.getElementById(id).value = "");
+        document.getElementById("estado").value = "";
+        await cargarInsumos();
+        toast("SISTEMA: Registro actualizado");
+      }
+    } catch (e) {
+      toast("Error al guardar", "var(--accent-red)");
+    }
+  }
+
+  async function eliminarInsumo(id) {
+    if (!confirm("¿Eliminar registro de inventario?")) return;
+    try {
+      await fetch(`${API}/${id}`, { method: "DELETE" });
+      await cargarInsumos();
+      toast("SISTEMA: Registro purgado", "var(--accent-red)");
+    } catch (e) {
+      toast("Error al eliminar", "var(--accent-red)");
+    }
+  }
+
+  function filtrar() { renderTabla(); }
+
+  function renderTabla() {
+    const q = document.getElementById("buscar").value.toLowerCase();
+    const data = cache.filter(i => !q || i.nombre.toLowerCase().includes(q) || i.codigo.toLowerCase().includes(q));
+    const tbody = document.getElementById("insumoTableBody");
+
+    if (!data.length) {
+      tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state">NO SE DETECTAN REGISTROS</div></td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = data.map(i => `
+      <tr>
+        <td style="font-family:'JetBrains Mono',monospace; color:var(--accent-blue)">${esc(i.codigo)}</td>
+        <td style="font-weight:600">${esc(i.nombre)}</td>
+        <td style="font-family:'JetBrains Mono',monospace">$${i.precioUnitario != null ? parseFloat(i.precioUnitario).toFixed(2) : '0.00'}</td>
+        <td style="font-family:'JetBrains Mono',monospace">${i.cantidad}</td>
+        <td><span class="badge badge-${(i.estado||'').toLowerCase()}">${esc(i.estado)}</span></td>
+        <td>
+          <div class="actions">
+            <button class="btn-action del" onclick="eliminarInsumo('${i.id}')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+            </button>
+          </div>
+        </td>
+      </tr>`).join("");
+  }
+
+  function actualizarStats() {
+    document.getElementById("statTotal").textContent = cache.length;
+    document.getElementById("statActivos").textContent = cache.filter(i => i.estado === "Activo").length;
+  }
+
+  function esc(s) { return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+  function toast(msg, color="var(--accent-blue)") {
+    const el = document.getElementById("toast");
+    el.textContent = msg; el.style.borderLeftColor = color;
+    el.classList.add("show"); clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+  }
+
+  cargarInsumos();
+</script>
+</body>
+</html>

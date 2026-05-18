@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OPACRE - Gestión de Proveedores</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon-32x32.png">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --surface2: #151515;
+      --border: #222222;
+      --accent-green: #4CAF50;
+      --accent-yellow: #FFEB3B;
+      --accent-blue: #2196F3;
+      --text: #ffffff;
+      --text-muted: #777777;
+      --red: #ff5252;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      background-image: radial-gradient(circle at top right, #111 0%, #000 100%);
+    }
+
+    /* --- Header --- */
+    .header {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-brand { display: flex; align-items: center; gap: 14px; }
+
+    .header h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text);
+      border-bottom: 2px solid var(--text);
+      line-height: 1;
+      padding-bottom: 4px;
+    }
+
+    .header-stats { display: flex; gap: 16px; }
+
+    .stat-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .75rem;
+      color: var(--accent-yellow);
+      border: 1px solid var(--accent-yellow);
+      padding: 4px 12px;
+      letter-spacing: 1px;
+    }
+
+    /* --- Layout --- */
+    .layout { display: grid; grid-template-columns: 380px 1fr; min-height: calc(100vh - 85px); }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .form-title {
+      font-family: 'Cinzel', serif;
+      font-size: .85rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--accent-blue);
+      margin-bottom: 10px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+
+    .form-group label {
+      font-size: .65rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .form-group input {
+      background: #000;
+      border: 1px solid var(--border);
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      padding: 12px;
+      outline: none;
+      transition: all .2s;
+      width: 100%;
+    }
+
+    .form-group input:focus {
+      border-color: var(--accent-green);
+      background: #050505;
+    }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* --- Botones --- */
+    .btn-guardar {
+      background: var(--text);
+      color: #000;
+      border: none;
+      font-family: 'Cinzel', serif;
+      font-size: .85rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      padding: 15px;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: 0.2s;
+      width: 100%;
+    }
+    .btn-guardar:hover { background: var(--accent-yellow); transform: translateY(-1px); }
+
+    .btn-cancelar {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .7rem;
+      padding: 10px;
+      cursor: pointer;
+      text-transform: uppercase;
+      width: 100%;
+      display: none;
+    }
+
+    /* --- Main Content --- */
+    .main { padding: 40px; display: flex; flex-direction: column; gap: 24px; }
+
+    .search-wrap { position: relative; max-width: 400px; }
+    .search-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--accent-blue); width: 16px; }
+    .search-wrap input {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 12px 12px 40px;
+      width: 100%;
+      outline: none;
+      font-family: 'Inter', sans-serif;
+    }
+    .search-wrap input:focus { border-color: var(--accent-green); }
+
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); }
+
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .65rem;
+      color: var(--accent-blue);
+      padding: 15px;
+      text-align: left;
+      border-bottom: 2px solid var(--border);
+      letter-spacing: 1px;
+    }
+
+    tbody tr { border-bottom: 1px solid var(--border); transition: .2s; }
+    tbody tr:hover { background: #0c0c0c; }
+
+    td { padding: 15px; font-size: .9rem; color: #eee; }
+
+    .actions { display: flex; gap: 8px; }
+
+    .btn-action {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: .2s;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .72rem;
+      letter-spacing: 1px;
+    }
+    .btn-action:hover.edit { border-color: var(--accent-yellow); color: var(--accent-yellow); }
+    .btn-action:hover.del  { border-color: var(--red); color: var(--red); }
+
+    /* Toast */
+    #toast {
+      position: fixed; bottom: 30px; right: 30px;
+      background: #111; color: #fff;
+      padding: 16px 24px;
+      border-left: 4px solid var(--accent-green);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .8rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: .3s;
+      z-index: 999;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-brand">
+    <svg width="35" height="35" viewBox="0 0 100 100">
+      <circle cx="50" cy="35" r="25" fill="#4CAF50" opacity="0.9"/>
+      <circle cx="35" cy="65" r="25" fill="#FFEB3B" opacity="0.9"/>
+      <circle cx="65" cy="65" r="25" fill="#2196F3" opacity="0.9"/>
+    </svg>
+    <h1>OPACRE</h1>
+  </div>
+  <div class="header-stats">
+    <div class="stat-pill">PROVEEDORES ACTIVOS: <span id="statTotal">0</span></div>
+    <div class="stat-pill">REGISTROS: <span id="statRegistros">0</span></div>
+  </div>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="form-title" id="formTitle">◆ Nuevo Proveedor</div>
+    <input type="hidden" id="editId">
+
+    <div class="form-group">
+      <label>Nombre / Razón Social</label>
+      <input type="text" id="nombre" placeholder="Nombre del proveedor...">
+    </div>
+
+    <div class="form-group">
+      <label>Correo Electrónico</label>
+      <input type="email" id="correo" placeholder="proveedor@ejemplo.com">
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Teléfono</label>
+        <input type="text" id="telefono" placeholder="+57 300 000 0000">
+      </div>
+      <div class="form-group">
+        <label>ID Proveedor</label>
+        <input type="text" id="proveedorId" placeholder="PROV-001">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Dirección</label>
+      <input type="text" id="direccion" placeholder="Calle, ciudad, código postal...">
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
+      <button class="btn-guardar" onclick="guardarProveedor()">Ejecutar Registro</button>
+      <button class="btn-cancelar" id="cancelarBtn" onclick="cancelar()">Abortar Edición</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="toolbar">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="buscar" placeholder="Filtrar base de datos..." oninput="renderTabla()">
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+        <tr>
+          <th>ID PROVEEDOR</th>
+          <th>NOMBRE</th>
+          <th>CORREO</th>
+          <th>TELÉFONO</th>
+          <th>DIRECCIÓN</th>
+          <th>ACCIONES</th>
+        </tr>
+        </thead>
+        <tbody id="proveedoresTabla">
+        <tr><td colspan="6" style="text-align:center; padding:50px; color:var(--text-muted);">Sincronizando con servidor...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const API = "http://localhost:8081/api/proveedores";
+  let cache = [];
+  let toastTimer;
+
+  async function cargarProveedores() {
+    try {
+      const r = await fetch(API);
+      cache = await r.json();
+      renderTabla(); actualizarStats();
+    } catch(e) {
+      document.getElementById("proveedoresTabla").innerHTML = `<tr><td colspan="6" style="text-align:center; color:#ff5252; padding:40px;">ERROR DE CONEXIÓN CON EL NODO CENTRAL</td></tr>`;
+    }
+  }
+
+  async function guardarProveedor() {
+    const id         = document.getElementById("editId").value;
+    const nombre     = document.getElementById("nombre").value.trim();
+    const correo     = document.getElementById("correo").value.trim();
+    const telefono   = document.getElementById("telefono").value.trim();
+    const proveedorId = document.getElementById("proveedorId").value.trim();
+    const direccion  = document.getElementById("direccion").value.trim();
+
+    if (!nombre || !correo) {
+      toast("ERROR: Nombre y correo son obligatorios", "#ff5252");
+      return;
+    }
+
+    const payload = {
+      nombre,
+      correo,
+      telefono: telefono || "",
+      proveedorId: proveedorId || "",
+      direccion: direccion || ""
+    };
+
+    try {
+      const res = await fetch(id ? `${API}/${id}` : API, {
+        method: id ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      if (res.ok) {
+        limpiarForm();
+        await cargarProveedores();
+        toast(id ? "SISTEMA: Registro actualizado" : "SISTEMA: Registro exitoso", "var(--accent-green)");
+      } else {
+        const err = await res.text();
+        toast("ERROR: Fallo en la escritura - " + err, "#ff5252");
+      }
+    } catch(e) {
+      toast("ERROR: No se pudo conectar con el servidor", "#ff5252");
+    }
+  }
+
+  function editarProveedor(id) {
+    const p = cache.find(x => x.id == id);
+    if (!p) return;
+
+    document.getElementById("editId").value      = p.id;
+    document.getElementById("nombre").value      = p.nombre || "";
+    document.getElementById("correo").value      = p.correo || "";
+    document.getElementById("telefono").value    = p.telefono || "";
+    document.getElementById("proveedorId").value = p.proveedorId || "";
+    document.getElementById("direccion").value   = p.direccion || "";
+
+    document.getElementById("formTitle").textContent = "◆ Editando Registro";
+    document.getElementById("cancelarBtn").style.display = "block";
+  }
+
+  async function eliminarProveedor(id) {
+    if (!confirm("¿CONFIRMAR ELIMINACIÓN PERMANENTE DE ESTE PROVEEDOR?")) return;
+
+    try {
+      await fetch(`${API}/${id}`, { method: "DELETE" });
+      await cargarProveedores();
+      toast("SISTEMA: Proveedor eliminado", "#ff5252");
+    } catch(e) {
+      toast("ERROR: No se pudo eliminar", "#ff5252");
+    }
+  }
+
+  function limpiarForm() {
+    ["editId","nombre","correo","telefono","proveedorId","direccion"].forEach(id => document.getElementById(id).value = "");
+    document.getElementById("formTitle").textContent = "◆ Nuevo Proveedor";
+    document.getElementById("cancelarBtn").style.display = "none";
+  }
+
+  function cancelar() {
+    limpiarForm();
+    toast("SISTEMA: Operación abortada", "var(--accent-blue)");
+  }
+
+  function renderTabla() {
+    const q = document.getElementById("buscar").value.toLowerCase();
+    const data = cache.filter(p =>
+      !q ||
+      (p.nombre || "").toLowerCase().includes(q) ||
+      (p.correo || "").toLowerCase().includes(q) ||
+      (p.proveedorId || "").toLowerCase().includes(q) ||
+      (p.telefono || "").toLowerCase().includes(q) ||
+      (p.direccion || "").toLowerCase().includes(q)
+    );
+
+    const tbody = document.getElementById("proveedoresTabla");
+    if (!data.length) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:60px; color:#444;">SIN COINCIDENCIAS EN LA BASE DE DATOS</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = data.map(p => `
+      <tr>
+        <td style="font-family:'JetBrains Mono'; font-size:.75rem; color:var(--accent-blue);">${esc(p.proveedorId || '—')}</td>
+        <td style="font-weight:600; color:var(--accent-yellow)">${esc(p.nombre)}</td>
+        <td style="color:#aaa; font-size:.85rem">${esc(p.correo)}</td>
+        <td style="font-family:'JetBrains Mono'; font-size:.8rem">${esc(p.telefono || '—')}</td>
+        <td style="font-size:.8rem; color:#bbb">${esc(p.direccion || '—')}</td>
+        <td><div class="actions">
+          <button class="btn-action edit" onclick="editarProveedor('${p.id}')">EDITAR</button>
+          <button class="btn-action del"  onclick="eliminarProveedor('${p.id}')">X</button>
+        </div></td>
+      </tr>`).join("");
+  }
+
+  function actualizarStats() {
+    document.getElementById("statTotal").textContent = cache.length;
+    document.getElementById("statRegistros").textContent = cache.length;
+  }
+
+  function esc(s) {
+    return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+
+  function toast(msg, color="var(--accent-green)") {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.style.borderLeftColor = color;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+  }
+
+  // Inicializar
+  cargarProveedores();
+</script>
+</body>
+</html>

@@ -1,0 +1,255 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body{
+  margin: 0;
+  padding: 0;
+}
+:root {
+    --relleno-container: 100px 0;
+    --color-tittle: #001A49;
+}
+
+
+body{
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(to bottom right, #eff6ff, #e0f2fe);
+    min-height: 100vh;
+    margin: 0;        
+    padding: 0;         
+    overflow-x: hidden;
+}
+
+header{
+    background: linear-gradient(to right, #7dc1d3);
+    color: white;
+    position:sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    
+}
+
+.header-container {
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+ 
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+nav {
+    display: flex;
+    gap: 2rem;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    transition: color 0.3s;
+
+}
+
+.logo-img {
+  width: 200px;
+  height: auto;
+  display: block;
+}
+--------------------------------
+
+.main-content {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 60px 40px;
+}
+
+.welcome-section {
+    text-align: center;
+    margin-bottom: 15px;
+    margin-top: 60px;
+}
+
+.welcome-section h1 {
+    font-size: 42px;
+    color: #1e3a5f;
+    margin-bottom: 15px;
+    padding: 0 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+   
+}
+
+.welcome-section p {
+    font-size: 18px;
+    color: #666;
+}
+
+
+.tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 30px;
+    margin-top: 40px;
+}
+
+.tool-card {
+    background: white;
+    border-radius: 15px;
+    padding: 35px 25px;
+    text-align: center;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    border: 2px solid transparent;
+}
+
+.tool-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    border-color: #4DB8E8;
+}
+
+.tool-icon {
+    font-size: 48px;
+    margin-bottom: 20px;
+    color: blue ;
+}
+
+.tool-card h3 {
+    font-size: 22px;
+    color: #1e3a5f;
+    margin-bottom: 12px;
+    font-weight: 600;
+}
+
+.tool-card p {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+.tool-button {
+    display: inline-block;
+    padding: 12px 30px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    color: white;
+}
+
+
+.blue { 
+    background: #2196F3; 
+}
+.blue:hover { 
+    background: #1976D2; 
+}
+
+.green { 
+    background: #4CAF50; 
+}
+.green:hover { 
+    background: #388E3C; 
+}
+
+.yellow { 
+    background: #FFC107; 
+}
+.yellow:hover { 
+    background: #FFA000; 
+}
+
+.red { 
+    background: #F44336; 
+}
+.red:hover { 
+    background: #D32F2F; 
+}
+
+.purple { 
+    background: #9C27B0; 
+}
+.purple:hover { 
+    background: #7B1FA2; 
+}
+
+.orange { 
+    background: #FF5722; 
+}
+.orange:hover { 
+    background: #E64A19; 
+}
+
+.teal { 
+    background: #009688; 
+}
+.teal:hover { 
+    background: #00796B; 
+}
+
+.indigo { 
+    background: #3F51B5; 
+}
+.indigo:hover { 
+    background: #303F9F; 
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

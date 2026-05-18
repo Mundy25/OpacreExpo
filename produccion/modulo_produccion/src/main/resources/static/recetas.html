@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OPACRE - Gestión de Recetas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon-32x32.png">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #000000;              /* Fondo negro de la imagen */
+      --surface: #111111;         /* Superficies oscuras */
+      --surface2: #1a1a1a;
+      --border: #333333;
+      --accent-green: #4CAF50;    /* Verde del logo */
+      --accent-yellow: #FFEB3B;   /* Amarillo del logo */
+      --accent-blue: #2196F3;     /* Azul del logo */
+      --text: #ffffff;
+      --text-muted: #888888;
+      --radius: 0px;              /* Estilo más industrial/recto */
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      background-image: radial-gradient(circle at 80% 20%, #1a1a1a 0%, #000000 100%);
+    }
+
+    /* --- Header Estilo OPACRE --- */
+    .header {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-brand { display: flex; align-items: center; gap: 14px; }
+
+    .header h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text);
+      border-bottom: 2px solid var(--text);
+      line-height: 1;
+      padding-bottom: 4px;
+    }
+
+    .stat-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .8rem;
+      color: var(--accent-yellow);
+      border: 1px solid var(--accent-yellow);
+      padding: 4px 12px;
+    }
+
+    /* --- Layout --- */
+    .layout { display: grid; grid-template-columns: 380px 1fr; min-height: calc(100vh - 80px); }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .form-title {
+      font-family: 'Cinzel', serif;
+      font-size: .9rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--accent-blue);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .form-title::before { content: "◆"; font-size: 0.7rem; }
+
+    .form-group label {
+      font-size: .7rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .form-group select, .form-group input {
+      background: #000;
+      border: 1px solid var(--border);
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      padding: 12px;
+      outline: none;
+      transition: all .3s;
+      width: 100%;
+    }
+
+    .form-group select:focus, .form-group input:focus {
+      border-color: var(--accent-green);
+      box-shadow: 0 0 10px rgba(76, 175, 80, 0.2);
+    }
+
+    /* --- Botones --- */
+    .btn-add {
+      background: transparent;
+      color: var(--accent-green);
+      border: 1px solid var(--accent-green);
+      font-family: 'JetBrains Mono', monospace;
+      padding: 10px;
+      cursor: pointer;
+      text-transform: uppercase;
+      font-weight: bold;
+    }
+    .btn-add:hover { background: var(--accent-green); color: #000; }
+
+    .btn-guardar {
+      background: var(--text);
+      color: #000;
+      border: none;
+      font-family: 'Cinzel', serif;
+      font-size: .9rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      padding: 16px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn-guardar:hover { background: var(--accent-yellow); }
+
+    /* --- Tablas y Listas --- */
+    .insumos-preview { border: 1px solid var(--border); background: #000; }
+    .insumos-preview-header {
+        background: var(--surface2);
+        padding: 10px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: .65rem;
+        color: var(--text-muted);
+        display: grid; grid-template-columns: 1fr 80px 36px;
+    }
+
+    .insumo-row {
+        padding: 12px;
+        border-top: 1px solid var(--border);
+        display: grid; grid-template-columns: 1fr 80px 36px;
+        font-size: .85rem;
+    }
+
+    .main { padding: 40px; }
+
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); }
+
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .7rem;
+      color: var(--accent-blue);
+      padding: 15px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td { padding: 15px; border-bottom: 1px solid var(--border); font-size: .9rem; }
+
+    .btn-action.del {
+        border: 1px solid #ff5252;
+        color: #ff5252;
+        background: transparent;
+        padding: 4px;
+        cursor: pointer;
+    }
+    .btn-action.del:hover { background: #ff5252; color: #fff; }
+
+    #toast {
+        background: var(--surface2);
+        border: 1px solid var(--accent-blue);
+        color: #fff;
+        font-family: 'JetBrains Mono', monospace;
+        border-radius: 0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-brand">
+    <svg width="40" height="40" viewBox="0 0 100 100">
+      <circle cx="50" cy="35" r="25" fill="#4CAF50" opacity="0.8"/>
+      <circle cx="35" cy="65" r="25" fill="#FFEB3B" opacity="0.8"/>
+      <circle cx="65" cy="65" r="25" fill="#2196F3" opacity="0.8"/>
+    </svg>
+    <h1>OPACRE</h1>
+  </div>
+  <div class="stat-pill">SISTEMA // RECETAS: <span id="statTotal">0</span></div>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="form-title">Nueva Configuración</div>
+
+    <div class="form-group">
+      <label>Producto Final</label>
+      <select id="productoSelect"></select>
+    </div>
+
+    <div class="form-title" style="margin-top:8px">Componentes</div>
+
+    <div class="form-group">
+      <label>Seleccionar Insumo</label>
+      <select id="insumoSelect"></select>
+    </div>
+
+    <div class="form-row" style="display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end;">
+      <div class="form-group">
+        <label>Cantidad Unidades</label>
+        <input type="number" id="cantidadInput" placeholder="0">
+      </div>
+      <button class="btn-add" onclick="agregarInsumo()">+ Añadir</button>
+    </div>
+
+    <div>
+      <label style="font-size: .7rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px; display: block;">Manifiesto de Carga</label>
+      <div class="insumos-preview" id="insumosPreview">
+        <div class="insumos-preview-header"><span>ITEM</span><span>CANT</span><span></span></div>
+        <div class="empty-state" id="emptyInsumos" style="padding: 20px; text-align: center; color: #444; font-size: .8rem;">ESPERANDO DATOS...</div>
+      </div>
+    </div>
+
+    <button class="btn-guardar" onclick="guardarRecetas()">PROCESAR Y GUARDAR</button>
+  </aside>
+
+  <main class="main">
+    <div style="font-family: 'Cinzel', serif; letter-spacing: 2px; margin-bottom: 20px; color: var(--text-muted);">REGISTRO DE PROCESOS SEGUROS</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+        <tr>
+          <th>PRODUCTO</th>
+          <th>INSUMO</th>
+          <th>CANTIDAD</th>
+          <th>ACCIONES</th>
+        </tr>
+        </thead>
+        <tbody id="tablaRecetas">
+        <tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Sincronizando...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<div id="toast" style="position: fixed; bottom: 20px; right: 20px; padding: 15px 25px; opacity: 0; transition: 0.3s; pointer-events: none; z-index: 1000;"></div>
+
+<script>
+  /* MANTENIENDO TODA TU LÓGICA ORIGINAL */
+  const API_URL = "http://localhost:8081/api";
+  let insumosSeleccionados = [];
+  let toastTimer;
+
+  async function cargarProductos() {
+    try {
+        const res = await fetch(`${API_URL}/productos`);
+        const data = await res.json();
+        document.getElementById("productoSelect").innerHTML = data.map(p => `<option value="${p.id}">${esc(p.nombre)}</option>`).join("");
+    } catch(e) { console.error("Error cargando productos"); }
+  }
+
+  async function cargarInsumos() {
+    try {
+        const res = await fetch(`${API_URL}/insumos`);
+        const data = await res.json();
+        document.getElementById("insumoSelect").innerHTML = data.map(i => `<option value="${i.id}">${esc(i.nombre)}</option>`).join("");
+    } catch(e) { console.error("Error cargando insumos"); }
+  }
+
+  function agregarInsumo() {
+    const sel = document.getElementById("insumoSelect");
+    const id = sel.value;
+    const nombre = sel.selectedOptions[0]?.text || "";
+    const cant = document.getElementById("cantidadInput").value;
+    if (!cant || cant <= 0) { toast("ERROR: Cantidad no válida", "#ff5252"); return; }
+    if (insumosSeleccionados.find(i => i.insumoId == id)) { toast("AVISO: Insumo duplicado", "var(--accent-yellow)"); return; }
+    insumosSeleccionados.push({ insumoId: id, insumoNombre: nombre, cantidad: cant });
+    document.getElementById("cantidadInput").value = "";
+    renderInsumosPreview();
+  }
+
+  function renderInsumosPreview() {
+    const preview = document.getElementById("insumosPreview");
+    const empty = document.getElementById("emptyInsumos");
+    const existingRows = preview.querySelectorAll(".insumo-row");
+    existingRows.forEach(r => r.remove());
+
+    if (!insumosSeleccionados.length) {
+      empty.style.display = "block";
+      return;
+    }
+    empty.style.display = "none";
+    insumosSeleccionados.forEach((ins, i) => {
+      const row = document.createElement("div");
+      row.className = "insumo-row";
+      row.innerHTML = `<span>${esc(ins.insumoNombre)}</span><span style="font-family:'JetBrains Mono'">${ins.cantidad}</span><button style="background:none; border:none; color:#ff5252; cursor:pointer;" onclick="quitarInsumo(${i})">✕</button>`;
+      preview.appendChild(row);
+    });
+  }
+
+  function quitarInsumo(i) {
+    insumosSeleccionados.splice(i, 1);
+    renderInsumosPreview();
+  }
+
+  async function guardarRecetas() {
+    const productoId = document.getElementById("productoSelect").value;
+    if (!productoId || !insumosSeleccionados.length) { toast("ERROR: Faltan datos", "#ff5252"); return; }
+
+    for (const ins of insumosSeleccionados) {
+      await fetch(`${API_URL}/recetas`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ producto: { id: productoId }, insumos: { id: ins.insumoId }, cantidad_necesaria: ins.cantidad })
+      });
+    }
+    insumosSeleccionados = [];
+    renderInsumosPreview();
+    await listarRecetas();
+    toast("SISTEMA: Receta procesada", "var(--accent-green)");
+  }
+
+  async function listarRecetas() {
+    try {
+        const res = await fetch(`${API_URL}/recetas`);
+        const data = await res.json();
+        document.getElementById("statTotal").textContent = data.length;
+        const tbody = document.getElementById("tablaRecetas");
+        if (!data.length) { tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:40px; color:#444;">DATABASE EMPTY</td></tr>`; return; }
+        tbody.innerHTML = data.map(r => `
+          <tr>
+            <td style="font-weight:600; color:var(--accent-yellow)">${esc(r.producto?.nombre||'—')}</td>
+            <td style="color:var(--text-muted)">${esc(r.insumos?.nombre||'—')}</td>
+            <td style="font-family:'JetBrains Mono'">${r.cantidad_necesaria}</td>
+            <td>
+              <button class="btn-action del" onclick="eliminarReceta('${r.id}')">
+                ELIMINAR
+              </button>
+            </td>
+          </tr>`).join("");
+    } catch(e) { console.error("Error listando recetas"); }
+  }
+
+  async function eliminarReceta(id) {
+    if (!confirm("¿CONFIRMAR ELIMINACIÓN?")) return;
+    await fetch(`${API_URL}/recetas/${id}`, { method: "DELETE" });
+    await listarRecetas();
+    toast("SISTEMA: Registro purgado", "#ff5252");
+  }
+
+  function esc(s) { return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+  function toast(msg, color) {
+    const el = document.getElementById("toast");
+    el.textContent = msg; el.style.borderLeft = `4px solid ${color}`;
+    el.style.opacity = "1"; el.style.pointerEvents = "auto";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.style.opacity = "0"; el.style.pointerEvents = "none"; }, 2800);
+  }
+
+  cargarProductos();
+  cargarInsumos();
+  listarRecetas();
+</script>
+</body>
+</html>

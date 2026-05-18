@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+  <title>Facturas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/factura.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-Photoroom.png">
+<body>
+<div class="container">
+  <h1>Gestión de Facturas</h1>
+
+  <div class="card">
+    <h3>Crear Factura</h3>
+
+    <div class="form-group">
+      <label for="codigoFactura">Código</label>
+      <input type="text" id="codigoFactura" placeholder="Ejemplo: F-001">
+    </div>
+
+    <div class="form-group">
+      <label for="clienteFactura">Cliente</label>
+      <select id="clienteFactura">
+        <option value="">Seleccione un cliente</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="fechaFactura">Fecha</label>
+      <input type="date" id="fechaFactura">
+    </div>
+
+    <div class="form-group">
+      <label for="totalFactura">Total</label>
+      <input type="number" id="totalFactura" placeholder="Valor total">
+    </div>
+
+    <button id="crearFactura">Registrar Factura</button>
+  </div>
+
+
+  <div class="card">
+    <h3>Facturas Registradas</h3>
+    <button id="refrescarBtn" class="refresh">Refrescar</button>
+
+    <table>
+      <thead>
+      <tr>
+        <th>Código</th>
+        <th>Cliente</th>
+        <th>Fecha</th>
+        <th>Total</th>
+        <th>Acción</th>
+      </tr>
+      </thead>
+      <tbody id="tablaFacturas">
+      <tr><td colspan="5">No hay facturas registradas.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script src="./js/factura.js"></script>
+</body>
+</html>

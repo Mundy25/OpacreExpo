@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crear cuenta – OPACRE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon-32x32.png">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+        --black:       #090a0c;
+        --dark:        #0f1114;
+        --dark-card:   #141619;
+        --surface2:    #1a1d22;
+        --border:      rgba(255,255,255,0.07);
+        --border-hover:rgba(255,255,255,0.15);
+        --green:  #3ecf4e;
+        --yellow: #f5c518;
+        --blue:   #3a86e8;
+        --text:   #f0f0f0;
+        --muted:  #8a8f9a;
+        --error:  #f87171;
+        --success:#4ade80;
+        --accent: var(--green);
+        --accent-glow: rgba(62,207,78,0.18);
+    }
+
+    body {
+        font-family: 'Outfit', sans-serif;
+        background: var(--black);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        overflow: hidden;
+    }
+
+    body::before {
+        content: '';
+        position: fixed;
+        top: -180px; left: -100px;
+        width: 600px; height: 500px;
+        background: radial-gradient(ellipse, rgba(62,207,78,0.07) 0%, transparent 65%);
+        pointer-events: none;
+    }
+    body::after {
+        content: '';
+        position: fixed;
+        bottom: -120px; left: 200px;
+        width: 400px; height: 400px;
+        background: radial-gradient(circle, rgba(58,134,232,0.06) 0%, transparent 60%);
+        pointer-events: none;
+    }
+
+    /* ══ LEFT PANEL ══ */
+    .left-panel {
+        width: 50%;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 4rem 5rem;
+        position: relative;
+        z-index: 1;
+        border-right: 1px solid var(--border);
+        animation: fadeUp 0.55s cubic-bezier(.16,1,.3,1) both;
+    }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(24px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .brand { margin-bottom: 3rem; }
+
+    .brand-logo {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 2.5rem;
+    }
+    .brand-logo img { height: 52px; width: auto; object-fit: contain; }
+
+    .brand h1 {
+        font-family: 'Cinzel', serif;
+        font-size: 2rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        background: linear-gradient(135deg, #ffffff 0%, #c8ccd6 60%, var(--green) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.4rem;
+    }
+
+    .brand p { color: var(--muted); font-size: 0.95rem; font-weight: 300; }
+
+    .brand-line { display: flex; align-items: center; gap: 0.75rem; margin-top: 1rem; }
+    .brand-line span { height: 1px; width: 40px; background: var(--green); opacity: 0.5; }
+    .brand-gem {
+        width: 6px; height: 6px;
+        background: var(--green);
+        transform: rotate(45deg);
+        box-shadow: 0 0 8px var(--green);
+    }
+
+    .msg {
+        padding: 0.75rem 1rem;
+        border-radius: 10px;
+        font-size: 0.875rem;
+        margin-bottom: 1.5rem;
+        display: none;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .msg.error   { background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.25); color: var(--error);   display: flex; }
+    .msg.success { background: rgba(74,222,128,0.1);  border: 1px solid rgba(74,222,128,0.25);  color: var(--success); display: flex; }
+
+    .field { margin-bottom: 1.4rem; }
+
+    .field label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--muted);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 0.55rem;
+    }
+
+    .input-wrap { position: relative; }
+
+    .input-wrap > svg {
+        position: absolute;
+        left: 1rem; top: 50%; transform: translateY(-50%);
+        width: 17px; height: 17px;
+        stroke: var(--muted); fill: none;
+        stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+        pointer-events: none;
+        transition: stroke 0.2s;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"] {
+        width: 100%;
+        padding: 0.9rem 3rem 0.9rem 2.8rem;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        color: var(--text);
+        font-family: 'Outfit', sans-serif;
+        font-size: 1rem;
+        outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus {
+        border-color: rgba(62,207,78,0.5);
+        box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .input-wrap:focus-within > svg { stroke: var(--green); }
+    input::placeholder { color: #3a3f4a; }
+
+    .eye-btn {
+        position: absolute;
+        right: 1rem; top: 50%; transform: translateY(-50%);
+        background: none; border: none; cursor: pointer; padding: 4px;
+        color: var(--muted); transition: color 0.2s;
+        display: flex; align-items: center;
+    }
+    .eye-btn:hover { color: var(--text); }
+    .eye-btn svg {
+        width: 17px; height: 17px;
+        stroke: currentColor; fill: none;
+        stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+        pointer-events: none;
+    }
+
+    .btn {
+        width: 100%;
+        padding: 1rem;
+        background: var(--green);
+        color: var(--black);
+        border: none; border-radius: 12px;
+        font-family: 'Outfit', sans-serif;
+        font-size: 0.95rem; font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: opacity 0.2s, transform 0.1s, box-shadow 0.2s;
+        position: relative; overflow: hidden;
+    }
+    .btn:hover { box-shadow: 0 6px 24px rgba(62,207,78,0.3); opacity: 0.93; }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-inner { display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+
+    .spinner {
+        width: 16px; height: 16px;
+        border: 2px solid rgba(0,0,0,0.2);
+        border-top-color: var(--black); border-radius: 50%;
+        animation: spin 0.7s linear infinite; display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .footer-link { text-align: center; margin-top: 1.5rem; font-size: 0.875rem; color: var(--muted); }
+    .footer-link a { color: var(--green); text-decoration: none; font-weight: 500; }
+    .footer-link a:hover { text-decoration: underline; }
+
+    /* ══ RIGHT PANEL ══ */
+    .right-panel {
+        width: 50%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .right-panel::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image:
+            linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+        background-size: 48px 48px;
+        mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black 30%, transparent 100%);
+    }
+
+    .right-panel::after {
+        content: '';
+        position: absolute;
+        top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+        width: 500px; height: 500px;
+        background:
+            radial-gradient(circle at 40% 35%, rgba(62,207,78,0.08) 0%, transparent 50%),
+            radial-gradient(circle at 60% 65%, rgba(58,134,232,0.07) 0%, transparent 50%),
+            radial-gradient(circle at 50% 50%, rgba(245,197,24,0.05) 0%, transparent 50%);
+        pointer-events: none;
+    }
+
+    .logo-space {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2rem;
+    }
+
+    .logo-space img {
+        width: 320px;
+        max-width: 85%;
+        object-fit: contain;
+        filter: drop-shadow(0 0 40px rgba(62,207,78,0.15));
+        animation: floatLogo 4s ease-in-out infinite;
+    }
+
+    @keyframes floatLogo {
+        0%, 100% { transform: translateY(0); }
+        50%       { transform: translateY(-10px); }
+    }
+
+    .logo-tagline {
+        font-family: 'Cinzel', serif;
+        font-size: 0.85rem;
+        letter-spacing: 0.2em;
+        color: var(--muted);
+        text-transform: uppercase;
+    }
+
+    .tri-logo { position: relative; width: 200px; height: 180px; }
+    .tri-logo .circle { position: absolute; width: 110px; height: 110px; border-radius: 50%; opacity: 0.88; }
+    .tri-logo .c1 { background: var(--green);  top: 0;    left: 50%; transform: translateX(-50%); }
+    .tri-logo .c2 { background: var(--yellow); bottom: 0; left: 0; }
+    .tri-logo .c3 { background: var(--blue);   bottom: 0; right: 0; }
+
+    @media (max-width: 900px) {
+        body { flex-direction: column; overflow: auto; }
+        .left-panel, .right-panel { width: 100%; }
+        .left-panel { padding: 3rem 2rem; border-right: none; border-bottom: 1px solid var(--border); }
+        .right-panel { min-height: 300px; }
+        .logo-space img { width: 180px; }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- ══ LEFT: FORM ══ -->
+<div class="left-panel">
+
+  <div class="brand">
+    <div class="brand-logo">
+      <img src="img/imagotipo.png" alt="OPACRE" onerror="this.style.display='none'">
+    </div>
+    <h1>Crear cuenta</h1>
+    <p>Completa los datos para registrarte</p>
+    <div class="brand-line">
+      <span></span>
+      <div class="brand-gem"></div>
+      <span></span>
+    </div>
+  </div>
+
+  <div id="msg" class="msg"></div>
+
+  <div class="field">
+    <label for="username">Usuario</label>
+    <div class="input-wrap">
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="4"/>
+        <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+      </svg>
+      <input type="text" id="username" placeholder="elige un usuario" autocomplete="username"/>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="email">Email</label>
+    <div class="input-wrap">
+      <svg viewBox="0 0 24 24">
+        <rect x="2" y="4" width="20" height="16" rx="2"/>
+        <path d="m2 7 10 7 10-7"/>
+      </svg>
+      <input type="email" id="email" placeholder="tu@email.com" autocomplete="email"/>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="password">Contraseña</label>
+    <div class="input-wrap">
+      <svg viewBox="0 0 24 24">
+        <rect x="3" y="11" width="18" height="11" rx="2"/>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </svg>
+      <input type="password" id="password" placeholder="mínimo 6 caracteres" autocomplete="new-password"/>
+      <button class="eye-btn" type="button" id="eyeBtn" title="Mostrar contraseña">
+        <svg id="eye-icon" viewBox="0 0 24 24">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <button class="btn" id="regBtn">
+    <div class="btn-inner">
+      <div class="spinner" id="spinner"></div>
+      <span id="btnText">Crear cuenta</span>
+    </div>
+  </button>
+
+  <div class="footer-link">
+    ¿Ya tienes cuenta? <a href="/login">Iniciar sesión</a>
+  </div>
+</div>
+
+<!-- ══ RIGHT: GIF SPACE ══ -->
+<div class="right-panel">
+  <div class="logo-space">
+    <img src="RECUP_OPACRE4.gif" alt="OPACRE Logo"
+         onerror="this.outerHTML=`
+        <div class='tri-logo'>
+            <div class='circle c1'></div>
+            <div class='circle c2'></div>
+            <div class='circle c3'></div>
+        </div>`">
+    <span class="logo-tagline">Tecnología para procesos seguros</span>
+  </div>
+</div>
+
+<script>
+  document.getElementById('eyeBtn').addEventListener('click', function () {
+      const input = document.getElementById('password');
+      const icon  = document.getElementById('eye-icon');
+      const show  = input.type === 'password';
+      input.type  = show ? 'text' : 'password';
+      icon.innerHTML = show
+          ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>'
+          : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+  });
+
+  document.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') doRegistro();
+  });
+
+  document.getElementById('regBtn').addEventListener('click', doRegistro);
+
+  async function doRegistro() {
+      const username = document.getElementById('username').value.trim();
+      const email    = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const btn      = document.getElementById('regBtn');
+
+      if (!username || !email || !password) { showMsg('Completa todos los campos', 'error'); return; }
+      if (password.length < 6) { showMsg('La contraseña debe tener mínimo 6 caracteres', 'error'); return; }
+
+      btn.disabled = true;
+      document.getElementById('spinner').style.display = 'block';
+      document.getElementById('btnText').textContent = 'Creando cuenta...';
+      hideMsg();
+
+      try {
+          const res  = await fetch('/api/auth/registro', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ username, email, password })
+          });
+          const data = await res.json();
+
+          if (res.ok) {
+              showMsg('¡Cuenta creada! Redirigiendo al login...', 'success');
+              setTimeout(() => window.location.href = '/login', 1200);
+          } else {
+              showMsg(data.mensaje || 'Error al registrar', 'error');
+              reset();
+          }
+      } catch (err) {
+          showMsg('No se pudo conectar con el servidor', 'error');
+          reset();
+      }
+  }
+
+  function showMsg(text, type) {
+      const el = document.getElementById('msg');
+      el.textContent = (type === 'error' ? '⚠ ' : '✓ ') + text;
+      el.className = 'msg ' + type;
+  }
+  function hideMsg() { document.getElementById('msg').className = 'msg'; }
+  function reset() {
+      document.getElementById('regBtn').disabled = false;
+      document.getElementById('spinner').style.display = 'none';
+      document.getElementById('btnText').textContent = 'Crear cuenta';
+  }
+</script>
+</body>
+</html>

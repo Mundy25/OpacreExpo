@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OPACRE - Órdenes de Producción</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" sizes="64x64" href="favicon-32x32.png">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #000000;
+            --surface: #0a0a0a;
+            --surface2: #121212;
+            --border: #222222;
+            --accent-green: #4CAF50;
+            --accent-yellow: #FFEB3B;
+            --accent-blue: #2196F3;
+            --accent-red: #f44336;
+            --text: #ffffff;
+            --text-muted: #666666;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            background-image: radial-gradient(circle at top right, #111 0%, #000 100%);
+        }
+
+        /* --- Header OPACRE --- */
+        .app-header {
+            background: var(--bg);
+            border-bottom: 1px solid var(--border);
+            padding: 15px 40px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            position: sticky; top: 0; z-index: 100;
+        }
+
+        .header-icon {
+            width: 32px; height: 32px;
+            background: var(--text);
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 2px; flex-shrink: 0;
+        }
+        .header-icon svg { width: 18px; height: 18px; color: #000; }
+
+        .app-header h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--text);
+            line-height: 1; padding-bottom: 4px;
+        }
+
+        /* --- Notificación Flotante --- */
+        #notificacion {
+            position: fixed; top: 20px; right: 20px; min-width: 280px; z-index: 1050;
+            display: none; background: #111;
+            border-left: 4px solid var(--accent-blue); color: var(--text);
+            font-family: 'JetBrains Mono', monospace; font-size: .75rem;
+            padding: 15px 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+        }
+        #notificacion.alert-success { border-left-color: var(--accent-green); }
+        #notificacion.alert-danger  { border-left-color: var(--accent-red); }
+
+        /* --- Layout --- */
+        .layout { display: grid; grid-template-columns: 360px 1fr; min-height: calc(100vh - 70px); }
+
+        /* --- Sidebar --- */
+        .sidebar {
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            padding: 25px;
+            display: flex; flex-direction: column; gap: 20px;
+        }
+        .form-title {
+            font-family: 'Cinzel', serif; font-size: .8rem;
+            color: var(--accent-blue); border-bottom: 1px solid var(--border);
+            padding-bottom: 10px; margin-bottom: 10px;
+        }
+        .form-group { display: flex; flex-direction: column; gap: 8px; }
+        .form-group label {
+            font-size: .65rem; font-weight: 600;
+            text-transform: uppercase; color: var(--text-muted);
+            letter-spacing: 0.05em;
+        }
+        .form-group select,
+        .form-group input {
+            background: #000; border: 1px solid var(--border);
+            color: #fff; font-family: 'Inter', sans-serif; font-size: 0.85rem;
+            padding: 12px; outline: none; width: 100%; transition: border-color 0.2s;
+        }
+        .form-group select:focus,
+        .form-group input:focus { border-color: var(--accent-blue); }
+
+        #crearOrden {
+            background: var(--text) !important; color: #000 !important; border: none !important;
+            font-family: 'Cinzel', serif !important; font-size: .8rem !important; font-weight: 700 !important;
+            padding: 14px !important; cursor: pointer; margin-top: 10px;
+            transition: 0.2s; width: 100%; text-transform: uppercase;
+        }
+        #crearOrden:hover { background: var(--accent-green) !important; }
+
+        /* --- Main Content --- */
+        .main-content { padding: 30px; display: flex; flex-direction: column; gap: 24px; }
+
+        #refrescarBtn {
+            background: transparent !important; border: 1px solid var(--border) !important;
+            color: var(--text-muted) !important; font-family: 'JetBrains Mono', monospace !important;
+            font-size: .65rem !important; padding: 8px 15px !important;
+            cursor: pointer; transition: all .15s; text-transform: uppercase;
+        }
+        #refrescarBtn:hover { border-color: var(--text) !important; color: var(--text) !important; }
+
+        /* --- Tabla de Órdenes --- */
+        .table-wrap { background: var(--surface); border: 1px solid var(--border); overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; }
+        thead th {
+            font-family: 'JetBrains Mono', monospace; font-size: .6rem;
+            color: var(--text-muted); padding: 15px;
+            text-align: left; border-bottom: 2px solid var(--border);
+            text-transform: uppercase; letter-spacing: 0.1em;
+        }
+        tbody td { padding: 15px; font-size: .85rem; border-bottom: 1px solid var(--border); }
+        tbody tr:hover { background: var(--surface2); }
+
+        /* Badges de Estado */
+        .badge {
+            font-family: 'JetBrains Mono', monospace !important; font-size: .6rem !important;
+            font-weight: 700 !important; text-transform: uppercase;
+            padding: 4px 10px !important; border: 1px solid !important; border-radius: 0 !important;
+        }
+        .bg-warning   { background: transparent !important; border-color: var(--accent-yellow) !important; color: var(--accent-yellow) !important; }
+        .bg-primary   { background: transparent !important; border-color: var(--accent-blue) !important; color: var(--accent-blue) !important; }
+        .bg-success   { background: transparent !important; border-color: var(--accent-green) !important; color: var(--accent-green) !important; }
+        .bg-danger    { background: transparent !important; border-color: var(--accent-red) !important; color: var(--accent-red) !important; }
+        .bg-secondary { background: transparent !important; border-color: var(--text-muted) !important; color: var(--text-muted) !important; }
+
+        /* Botones de acción dinámicos */
+        .btn {
+            font-family: 'JetBrains Mono', monospace !important; font-size: .65rem !important;
+            border-radius: 0 !important; padding: 5px 12px !important; text-transform: uppercase;
+        }
+        .btn-success { background: transparent !important; color: var(--accent-green) !important; border: 1px solid var(--accent-green) !important; }
+        .btn-success:hover { background: var(--accent-green) !important; color: #000 !important; }
+        .btn-danger  { background: transparent !important; color: var(--accent-red) !important; border: 1px solid var(--accent-red) !important; }
+        .btn-danger:hover  { background: var(--accent-red) !important; color: #000 !important; }
+
+        @media (max-width: 900px) {
+            .layout { grid-template-columns: 1fr; }
+            .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="notificacion" class="alert"></div>
+
+<header class="app-header">
+    <div class="header-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+        </svg>
+    </div>
+    <h1>Órdenes de Producción</h1>
+</header>
+
+<div class="layout">
+    <aside class="sidebar">
+        <div class="form-title">◆ Control de Manufactura</div>
+
+        <form id="formOrden">
+            <div class="form-group" style="margin-bottom:16px">
+                <label for="producto">Producto en Catálogo</label>
+                <select id="producto" required></select>
+            </div>
+            <div class="form-group" style="margin-bottom:16px">
+                <label for="cantidad">Unidades a Producir</label>
+                <input type="number" id="cantidad" min="1" placeholder="Ingrese volumen" required>
+            </div>
+            <button type="submit" id="crearOrden">Ejecutar Orden</button>
+        </form>
+    </aside>
+
+    <main class="main-content">
+        <div style="display: flex; justify-content: flex-end;">
+            <button id="refrescarBtn">↻ Sincronizar Datos</button>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>CÓDIGO DE TRAZA</th>
+                    <th>PRODUCTO</th>
+                    <th>CANTIDAD</th>
+                    <th>ESTADO OPERATIVO</th>
+                    <th>GESTIÓN</th>
+                </tr>
+                </thead>
+                <tbody id="tablaOrdenes">
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+<script src="js/ordenesproduccion.js"></script>
+</body>
+</html>

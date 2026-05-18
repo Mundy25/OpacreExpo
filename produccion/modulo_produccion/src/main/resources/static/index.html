@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equipos Nauticos Yarlis</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" sizes="64x64" href="favicon-32x32.png">
+
+    <style>
+        :root {
+            --black: #090a0c;
+            --dark: #0f1114;
+            --dark-card: #141619;
+            --dark-card-hover: #1a1d22;
+            --border: rgba(255,255,255,0.07);
+            --border-hover: rgba(255,255,255,0.15);
+
+            --green: #3ecf4e;
+            --yellow: #f5c518;
+            --blue: #3a86e8;
+            --orange: #f76b1c;
+
+            --text-primary: #f0f0f0;
+            --text-secondary: #8a8f9a;
+            --text-muted: #555a66;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--black);
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── Background noise + glow ── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 60% 50% at 15% 20%, rgba(62,207,78,0.07) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 40% at 85% 80%, rgba(58,134,232,0.07) 0%, transparent 60%),
+                radial-gradient(ellipse 40% 40% at 50% 50%, rgba(245,197,24,0.04) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ── HEADER ── */
+        .header-container {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 3rem;
+            height: 120px;
+            background: rgba(9,10,12,0.85);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-img {
+            height: 150px;
+            width: auto;
+            object-fit: contain;
+            filter: brightness(1.1);
+        }
+
+        /* Fallback logo mark when image missing */
+        .logo-mark {
+            position: relative;
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+        }
+        .logo-mark span {
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            opacity: 0.85;
+        }
+        .logo-mark span:nth-child(1) { background: var(--green);  top: 0;    left: 7px; }
+        .logo-mark span:nth-child(2) { background: var(--yellow); bottom: 0; left: 0;   }
+        .logo-mark span:nth-child(3) { background: var(--blue);   bottom: 0; right: 0;  }
+
+        .logo-name {
+            font-family: 'Cinzel', serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            color: var(--text-primary);
+        }
+
+        nav {
+            display: flex;
+            gap: 2.5rem;
+        }
+
+        nav a {
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            color: var(--text-secondary);
+            transition: color 0.2s;
+            position: relative;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--green);
+            transition: width 0.25s;
+        }
+
+        nav a:hover {
+            color: var(--text-primary);
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        /* ── MAIN ── */
+        .main-content {
+            position: relative;
+            z-index: 1;
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 5rem 2rem 6rem;
+        }
+
+        /* ── HERO ── */
+        .welcome-section {
+            text-align: center;
+            margin-bottom: 4.5rem;
+        }
+
+        .welcome-section h1 {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2.2rem, 5vw, 3.6rem);
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            line-height: 1.1;
+            background: linear-gradient(135deg, #ffffff 0%, #c8ccd6 60%, var(--green) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .welcome-section p {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+            letter-spacing: 0.02em;
+        }
+
+        /* ── DIVIDER ── */
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            max-width: 240px;
+            margin: 1.5rem auto 0;
+        }
+
+        .divider-line {
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .divider-gem {
+            width: 6px;
+            height: 6px;
+            background: var(--green);
+            transform: rotate(45deg);
+            box-shadow: 0 0 8px var(--green);
+        }
+
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.25rem;
+        }
+
+
+        .tool-card {
+            background: var(--dark-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 2rem 1.75rem 1.75rem;
+            cursor: pointer;
+            transition: transform 0.25s, border-color 0.25s, background 0.25s, box-shadow 0.25s;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.6rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Glow strip on hover */
+        .tool-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent, var(--green)), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--border-hover);
+            background: var(--dark-card-hover);
+            box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+        }
+
+        .tool-card:hover::before {
+            opacity: 1;
+        }
+
+        /* Accent colors per card */
+        .tool-card:nth-child(1)  { --accent: var(--white);  }
+        .tool-card:nth-child(2)  { --accent: var(--white); }
+        .tool-card:nth-child(3)  { --accent: var(--white);   }
+        .tool-card:nth-child(4)  { --accent: var(--white); }
+        .tool-card:nth-child(5)  { --accent: var(--white);  }
+        .tool-card:nth-child(6)  { --accent: var(--white); }
+        .tool-card:nth-child(7)  { --accent: var(--white);   }
+        .tool-card:nth-child(8)  { --accent: var(--white); }
+
+        .tool-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            margin-bottom: 0.5rem;
+            transition: background 0.25s, border-color 0.25s, box-shadow 0.25s;
+        }
+
+        .tool-icon img {
+            width: 28px;
+            height: 28px;
+            object-fit: contain;
+            filter: brightness(0) invert(1);
+        }
+
+        .tool-card:hover .tool-icon {
+            background: rgba(255,255,255,0.07);
+            border-color: var(--accent, var(--green));
+            box-shadow: 0 0 14px rgba(62,207,78,0.2);
+        }
+
+        .tool-card h3 {
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            color: var(--text-primary);
+        }
+
+        .tool-card p {
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            font-weight: 300;
+            flex: 1;
+        }
+
+        /* ── BUTTON ── */
+        .tool-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin-top: 0.75rem;
+            padding: 0.55rem 1.25rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            text-decoration: none;
+            transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+        }
+
+        .tool-button.orange {
+            background: transparent;
+            color: var(--accent, var(--green));
+            border: 1px solid var(--accent, var(--green));
+        }
+
+        .tool-button.orange:hover {
+            background: var(--accent, var(--green));
+            color: var(--black);
+            box-shadow: 0 4px 20px rgba(62,207,78,0.25);
+        }
+
+        /* Arrow icon */
+        .tool-button::after {
+            content: '→';
+            font-size: 0.85rem;
+            transition: transform 0.2s;
+        }
+
+        .tool-button:hover::after {
+            transform: translateX(3px);
+        }
+
+        .btn-cerrar {
+    background: var(--dark-card);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    padding: 0.55rem 1.2rem;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Línea glow arriba (igual que cards) */
+.btn-cerrar::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--green), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+/* Hover */
+.btn-cerrar:hover {
+    color: var(--text-primary);
+    border-color: var(--border-hover);
+    background: var(--dark-card-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+}
+
+/* Activo (click) */
+.btn-cerrar:active {
+    transform: scale(0.96);
+}
+
+/* Activar glow */
+.btn-cerrar:hover::before {
+    opacity: 1;
+}
+
+
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 640px) {
+            .header-container { padding: 0 1.25rem; }
+            nav { gap: 1.25rem; }
+            .main-content { padding: 3rem 1.25rem 4rem; }
+            .tools-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ── ANIMATIONS ── */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .welcome-section {
+            animation: fadeUp 0.6s ease both;
+        }
+
+        .tool-card {
+            animation: fadeUp 0.5s ease both;
+        }
+
+        .tool-card:nth-child(1) { animation-delay: 0.05s; }
+        .tool-card:nth-child(2) { animation-delay: 0.10s; }
+        .tool-card:nth-child(3) { animation-delay: 0.15s; }
+        .tool-card:nth-child(4) { animation-delay: 0.20s; }
+        .tool-card:nth-child(5) { animation-delay: 0.25s; }
+        .tool-card:nth-child(6) { animation-delay: 0.30s; }
+        .tool-card:nth-child(7) { animation-delay: 0.35s; }
+        .tool-card:nth-child(8) { animation-delay: 0.40s; }
+    </style>
+</head>
+
+<body>
+<script>
+    const token = localStorage.getItem('token');
+    if (!token) {
+        window.location.href = '/login';
+    }
+</script>
+<header class="header-container">
+    <div class="logo">
+        <img src="imagotipo.png" class="logo-img">
+    </div>
+
+    <nav>
+        <a href="#productos">Productos</a>
+        <a href="#productos">Categoría</a>
+        <a href="#productos">Contactos</a>
+        <button class="btn-cerrar" onclick="cerrarSesion()">Cerrar sesión</button>
+    </nav>
+</header>
+
+<div class="main-content">
+    <div class="welcome-section">
+        <h1>Panel de Herramientas</h1>
+        <p>Selecciona la herramienta que necesites para gestionar el sistema</p>
+        <div class="divider">
+            <div class="divider-line"></div>
+            <div class="divider-gem"></div>
+            <div class="divider-line"></div>
+        </div>
+    </div>
+
+    <div class="tools-grid">
+
+        <div class="tool-card" onclick="window.location.href='cliente.html'">
+            <div class="tool-icon"><img src="./img/clientes.svg" onerror="this.outerHTML='👥'"></div>
+            <h3>Clientes</h3>
+            <p>Gestiona la base de datos de clientes y su información.</p>
+            <a href="cliente.html" class="tool-button orange">Ir al módulo</a>
+        </div>
+
+        <div class="tool-card" onclick="window.location.href='proveedor.html'">
+            <div class="tool-icon">🚚</div>
+            <h3>Proveedores</h3>
+            <p>Administra proveedores y órdenes de compra.</p>
+            <a href="proveedor.html" class="tool-button orange">Ir al módulo</a>
+        </div>
+
+        <div class="tool-card" onclick="window.location.href='productos.html'">
+            <div class="tool-icon">🛥️</div>
+            <h3>Productos</h3>
+            <p>Administra los productos terminados o en producción.</p>
+            <a href="productos.html" class="tool-button orange">Ir al módulo</a>
+        </div>
+
+        <div class="tool-card" onclick="window.location.href='insumos.html'">
+            <div class="tool-icon">📦</div>
+            <h3>Insumos</h3>
+            <p>Gestiona el inventario de insumos disponibles.</p>
+            <a href="insumos.html" class="tool-button orange">Ir al módulo</a>
+        </div>
+
+        <div class="tool-card" onclick="window.location.href='recetas.html'">
+            <div class="tool-icon">📋</div>
+            <h3>Recetas</h3>
+            <p>Define las recetas y cantidades de insumos requeridas.</p>
+            <a href="recetas.html" class="tool-button orange">Ir al módulo</a>
+        </div>
+
+        <div class="tool-card" onclick="window.location.href='ordenesproduccion.html'">
+            <div class="tool-icon">⚙️</div>
+            <h3>Órdenes de Producción</h3>
+            <p>Crea y procesa órdenes de producción con control de stock.</p>
+            <a href="ordenesproduccion.html" class="tool-button orange">Ir al módulo</a>
+        </div>
+
+        <div class="tool-card" onclick="window.location.href='pedidos.html'">
+            <div class="tool-icon">📝</div>
+            <h3>Pedidos</h3>
+            <p>Administra los pedidos de clientes y su seguimiento.</p>
+            <a href="pedidos.html" class="tool-button orange">Ir al módulo</a>
+        </div>
+
+        <div class="tool-card" onclick="window.location.href='trazabilidad.html'">
+            <div class="tool-icon">🧾</div>
+            <h3>Trazabilidad</h3>
+            <p>Historico de los productos y su origen.</p>
+            <a href="trazabilidad.html" class="tool-button orange">Ir al módulo</a>
+        </div>
+
+    </div>
+</div>
+<script>
+    async function cerrarSesion() {
+        await fetch('/api/auth/logout', { method: 'POST' });
+        localStorage.removeItem('token');
+        window.location.href = '/login';
+    }
+</script>
+</body>
+</html>

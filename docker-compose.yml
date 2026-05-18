@@ -1,0 +1,89 @@
+version: "3.9"
+
+services:
+
+  # ── Base de datos Producción ─────────────────────────────────────────────────
+  mongodb-produccion:
+    image: mongo:7
+    container_name: mongodb-produccion
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_produccion:/data/db
+    networks:
+      - app-network
+
+  # ── Base de datos Ventas ─────────────────────────────────────────────────────
+  mongodb-ventas:
+    image: mongo:7
+    container_name: mongodb-ventas
+    restart: unless-stopped
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo_ventas:/data/db
+    networks:
+      - app-network
+
+  # ── Módulo Producción ────────────────────────────────────────────────────────
+  produccion-backend:
+    build:
+      context: ./produccion/modulo_produccion
+      dockerfile: Dockerfile
+    container_name: produccion-backend
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://mongodb-produccion:27017/db_produccion
+    depends_on:
+      - mongodb-produccion
+    networks:
+      - app-network
+
+  # ── Módulo Ventas — Backend ──────────────────────────────────────────────────
+  ventas-backend:
+    build:
+      context: ./ventas/backend
+      dockerfile: Dockerfile
+    container_name: ventas-backend
+    restart: unless-stopped
+    ports:
+      - "8082:8080"
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://mongodb-ventas:27017/db_ventas
+      # Comunicación interna con producción
+      PRODUCCION_URL: http://produccion-backend:8080
+    depends_on:
+      - mongodb-ventas
+      - produccion-backend
+    networks:
+      - app-network
+
+  # ── Módulo Ventas — Frontend ─────────────────────────────────────────────────
+  ventas-frontend:
+    build:
+      context: ./ventas/frontend
+      dockerfile: Dockerfile
+      args:
+        # El browser del usuario accede desde su máquina (localhost)
+        VITE_API_URL: http://localhost:8082
+        # El catálogo consulta stock directamente a producción
+        VITE_PROD_URL: http://localhost:8081
+    container_name: ventas-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - ventas-backend
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  mongo_produccion:
+  mongo_ventas:

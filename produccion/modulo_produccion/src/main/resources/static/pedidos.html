@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OPACRE - Gestión de Pedidos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon-32x32.png">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --surface2: #121212;
+      --border: #222222;
+      --accent-green: #4CAF50;
+      --accent-yellow: #FFEB3B;
+      --accent-blue: #2196F3;
+      --accent-orange: #FF9800;
+      --text: #ffffff;
+      --text-muted: #666666;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      background-image: radial-gradient(circle at top right, #111 0%, #000 100%);
+    }
+
+    /* --- Header OPACRE --- */
+    .header {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 15px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+    }
+
+    .header-brand { display: flex; align-items: center; gap: 14px; }
+
+    .header h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.2rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      border-bottom: 2px solid var(--text);
+      line-height: 1; padding-bottom: 4px;
+    }
+
+    .header-stats { display: flex; gap: 15px; }
+    .stat-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .65rem;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+    }
+    .stat-pill span { color: var(--accent-yellow); font-weight: 700; }
+
+    /* --- Layout --- */
+    .layout { display: grid; grid-template-columns: 360px 1fr; min-height: calc(100vh - 70px); }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 25px;
+      display: flex; flex-direction: column; gap: 18px;
+    }
+
+    .form-title {
+      font-family: 'Cinzel', serif; font-size: .8rem;
+      color: var(--accent-blue); border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .form-group label {
+      font-size: .65rem; font-weight: 600;
+      text-transform: uppercase; color: var(--text-muted);
+      margin-bottom: 6px; display: block;
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+      background: #000; border: 1px solid var(--border);
+      color: #fff; font-family: 'Inter', sans-serif; font-size: 0.85rem;
+      padding: 10px; outline: none; width: 100%;
+    }
+
+    .form-group input:focus { border-color: var(--accent-blue); }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* --- Dropdowns Dinámicos --- */
+    .wrap-rel { position: relative; }
+    .dropdown {
+      position: absolute; top: 100%; left: 0; right: 0;
+      background: #0a0a0a; border: 1px solid var(--accent-blue);
+      z-index: 200; max-height: 200px; overflow-y: auto;
+      display: none; box-shadow: 0 10px 30px rgba(0,0,0,0.9);
+    }
+    .dropdown.open { display: block; }
+    .dd-item {
+      padding: 10px; border-bottom: 1px solid #1a1a1a; cursor: pointer;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.75rem;
+    }
+    .dd-item:hover { background: var(--accent-blue); color: #000; }
+
+    .selected-tag {
+      background: #111; border: 1px solid var(--border);
+      padding: 6px 10px; margin-top: 5px; font-size: 0.75rem;
+      display: flex; justify-content: space-between; align-items: center;
+      color: var(--accent-green);
+    }
+
+    /* --- Tabla y Estados --- */
+    .main { padding: 30px; }
+    .toolbar { display: flex; justify-content: space-between; margin-bottom: 20px; }
+    .search-input {
+        background: #0a0a0a; border: 1px solid var(--border); color: #fff;
+        padding: 8px 15px; width: 300px; font-size: 0.85rem;
+    }
+
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      font-family: 'JetBrains Mono', monospace; font-size: .6rem;
+      color: var(--text-muted); padding: 12px;
+      text-align: left; border-bottom: 2px solid var(--border);
+      text-transform: uppercase;
+    }
+    tbody td { padding: 12px; font-size: .85rem; border-bottom: 1px solid var(--border); }
+
+    .badge {
+      padding: 3px 8px; font-family: 'JetBrains Mono', monospace;
+      font-size: .6rem; font-weight: 700; text-transform: uppercase;
+      border: 1px solid;
+    }
+    .badge-pendiente { border-color: var(--accent-yellow); color: var(--accent-yellow); }
+    .badge-entregado { border-color: var(--accent-green); color: var(--accent-green); }
+
+    .btn-exec {
+      background: var(--text); color: #000; border: none;
+      font-family: 'Cinzel', serif; font-weight: 700;
+      padding: 12px; cursor: pointer; text-transform: uppercase;
+      transition: 0.2s;
+    }
+    .btn-exec:hover { background: var(--accent-green); }
+
+    #toast {
+      position: fixed; bottom: 30px; right: 30px;
+      background: #111; border-left: 4px solid var(--accent-green);
+      padding: 12px 20px; font-family: 'JetBrains Mono', monospace;
+      font-size: .75rem; opacity: 0; transition: .3s;
+    }
+    #toast.show { opacity: 1; transform: translateY(-10px); }
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-brand">
+    <svg width="30" height="30" viewBox="0 0 100 100">
+      <circle cx="50" cy="35" r="25" fill="#4CAF50" opacity="0.9"/>
+      <circle cx="35" cy="65" r="25" fill="#FFEB3B" opacity="0.9"/>
+      <circle cx="65" cy="65" r="25" fill="#2196F3" opacity="0.9"/>
+    </svg>
+    <h1>OPACRE</h1>
+  </div>
+  <div class="header-stats">
+    <div class="stat-pill">TOTAL: <span id="statTotal">0</span></div>
+    <div class="stat-pill">PENDIENTES: <span id="statPendiente">0</span></div>
+    <div class="stat-pill">ENTREGADOS: <span id="statEntregado">0</span></div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="form-title" id="formTitle">◆ Nuevo Pedido de Cliente</div>
+    <input type="hidden" id="editId">
+    <input type="hidden" id="productoId">
+
+    <div class="form-group wrap-rel">
+      <label>Cliente</label>
+      <input type="text" id="cliente" placeholder="Buscar o escribir cliente..." autocomplete="off">
+      <div id="clienteDropdown" class="dropdown"></div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group"><label>Teléfono</label><input type="tel" id="telefono"></div>
+      <div class="form-group"><label>Fecha</label><input type="date" id="fecha"></div>
+    </div>
+
+    <div class="form-group wrap-rel">
+      <label>Producto del Catálogo</label>
+      <input type="text" id="productoBuscar" placeholder="Escriba para filtrar..." autocomplete="off">
+      <div id="productoDropdown" class="dropdown"></div>
+      <div class="selected-tag" id="productoTag" style="display:none">
+        <span id="productoTagNombre"></span>
+        <button onclick="limpiarProducto()" style="background:none; border:none; color:#ff5252; cursor:pointer">✕</button>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group"><label>Cantidad</label><input type="number" id="cantidad" value="1"></div>
+      <div class="form-group"><label>Precio Unit.</label><input type="number" id="precio" step="0.01"></div>
+    </div>
+
+    <div class="form-group">
+      <label>Estado Operativo</label>
+      <select id="estado">
+        <option value="pendiente">PENDIENTE</option>
+        <option value="procesando">PROCESANDO</option>
+        <option value="enviado">ENVIADO</option>
+        <option value="entregado">ENTREGADO</option>
+      </select>
+    </div>
+
+    <button class="btn-exec" id="guardarBtn" onclick="guardarPedido()">Registrar Pedido</button>
+    <button id="cancelarBtn" style="display:none; background:none; border:1px solid #333; color:#666; padding:8px; cursor:pointer; font-family:'JetBrains Mono'; font-size:0.7rem;" onclick="cancelarEdicion()">CANCELAR EDICIÓN</button>
+  </aside>
+
+  <main class="main">
+    <div class="toolbar">
+      <input type="text" id="buscar" class="search-input" placeholder="Filtrar por cliente o producto..." oninput="renderTabla()">
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+        <tr>
+          <th>CLIENTE / CONTACTO</th>
+          <th>PRODUCTO</th>
+          <th>CANT.</th>
+          <th>TOTAL</th>
+          <th>FECHA</th>
+          <th>ESTADO</th>
+          <th>ACCIONES</th>
+        </tr>
+        </thead>
+        <tbody id="pedidosTabla">
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const API = "http://localhost:8081/api/pedidos";
+  const API_PROD = "http://localhost:8081/api/productos";
+  const API_CLIE = "http://localhost:8081/api/clientes";
+
+  let pedidosCache = [];
+  let productosCache = [];
+  let clientesCache = [];
+
+  async function inicializar() {
+    document.getElementById("fecha").valueAsDate = new Date();
+    await cargarDatos();
+    renderTabla();
+  }
+
+  async function cargarDatos() {
+    try {
+      const [p, prod, clie] = await Promise.all([
+        fetch(API).then(r => r.json()),
+        fetch(API_PROD).then(r => r.json()),
+        fetch(API_CLIE).then(r => r.json())
+      ]);
+      pedidosCache = p;
+      productosCache = prod;
+      clientesCache = clie;
+      actualizarStats();
+    } catch (e) { toast("ERROR DE CONEXIÓN", "#ff5252"); }
+  }
+
+  // --- Lógica de Búsqueda de Productos ---
+  const prodInput = document.getElementById("productoBuscar");
+  const prodDD = document.getElementById("productoDropdown");
+
+  prodInput.addEventListener("input", () => {
+    const q = prodInput.value.toLowerCase();
+    const filtrados = productosCache.filter(p => p.nombre.toLowerCase().includes(q));
+    prodDD.innerHTML = filtrados.map(p => `
+      <div class="dd-item" onclick="seleccionarProducto(${p.id}, '${p.nombre}', ${p.precio || 0})">
+        ${p.nombre} <span style="float:right; color:var(--accent-blue)">$${p.precio}</span>
+      </div>
+    `).join("");
+    prodDD.classList.toggle("open", filtrados.length > 0);
+  });
+
+  function seleccionarProducto(id, nombre, precio) {
+    document.getElementById("productoId").value = id;
+    document.getElementById("productoTagNombre").textContent = nombre;
+    document.getElementById("productoTag").style.display = "flex";
+    document.getElementById("precio").value = precio;
+    prodDD.classList.remove("open");
+    prodInput.value = "";
+  }
+
+  function limpiarProducto() {
+    document.getElementById("productoId").value = "";
+    document.getElementById("productoTag").style.display = "none";
+    document.getElementById("precio").value = "";
+  }
+
+  // --- CRUD ---
+  async function guardarPedido() {
+    const clienteId  = document.getElementById("cliente").value;
+    const productoId = document.getElementById("productoId").value;
+    const nombre     = document.getElementById("productoTagNombre").textContent;
+    const cantidad   = parseInt(document.getElementById("cantidad").value) || 1;
+    const precio     = parseFloat(document.getElementById("precio").value) || 0;
+
+    if (!clienteId)  { toast("Completa el campo Cliente", "#ff5252"); return; }
+    if (!productoId) { toast("Selecciona un producto del catálogo", "#ff5252"); return; }
+
+    const data = {
+      clienteId:        clienteId,
+      usuarioId:        clienteId,
+      canal:            "produccion",
+      fechaPedido:      document.getElementById("fecha").value,
+      estadoProduccion: document.getElementById("estado").value,
+      detalles: [{
+        productoId:     productoId,
+        nombre:         nombre,
+        cantidad:       cantidad,
+        precioUnitario: precio,
+        subtotal:       cantidad * precio
+      }]
+    };
+
+    const id = document.getElementById("editId").value;
+    const method = id ? "PUT" : "POST";
+    const url = id ? `${API}/${id}` : API;
+
+    const res = await fetch(url, {
+      method,
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(data)
+    });
+
+    if (res.ok) {
+      toast(id ? "PEDIDO ACTUALIZADO" : "PEDIDO REGISTRADO", "var(--accent-green)");
+      limpiarForm();
+      await cargarDatos();
+      renderTabla();
+    } else {
+      const err = await res.text();
+      toast("ERROR: " + err.substring(0, 60), "#ff5252");
+    }
+  }
+
+  function renderTabla() {
+    const q     = document.getElementById("buscar").value.toLowerCase();
+    const tbody = document.getElementById("pedidosTabla");
+
+    // Compatibilidad con modelo nuevo (clienteId/detalles) y modelo viejo (cliente/producto)
+    const filtrados = pedidosCache.filter(p => {
+      const cliente  = (p.clienteId || p.cliente || "").toLowerCase();
+      const producto = p.detalles && p.detalles[0]
+        ? (p.detalles[0].nombre || "").toLowerCase()
+        : (p.producto || "").toLowerCase();
+      return cliente.includes(q) || producto.includes(q);
+    });
+
+    tbody.innerHTML = filtrados.slice().reverse().map(p => {
+      // Soporte modelo nuevo y viejo
+      const detalle  = p.detalles && p.detalles[0] ? p.detalles[0] : {};
+      const cliente  = p.clienteId  || p.cliente  || "—";
+      const producto = detalle.nombre        || p.producto || "—";
+      const cantidad = detalle.cantidad      || p.cantidad || 0;
+      const precio   = detalle.precioUnitario|| p.precio   || 0;
+      const subtotal = detalle.subtotal      || (cantidad * precio);
+      const estado   = p.estadoProduccion    || p.estado   || "pendiente";
+      const fecha    = p.fechaPedido         || p.fecha    || "—";
+
+      return `
+      <tr>
+        <td><b>${cliente}</b></td>
+        <td style="color:var(--accent-blue)">${producto}</td>
+        <td>${cantidad}</td>
+        <td style="font-family:'JetBrains Mono'; color:var(--accent-green)">$${subtotal.toFixed ? subtotal.toFixed(2) : subtotal}</td>
+        <td style="font-size:0.7rem; color:#666">${fecha}</td>
+        <td><span class="badge badge-${estado}">${estado}</span></td>
+        <td>
+          <button onclick="editarPedido('${p.id}')" style="background:none; border:none; color:var(--accent-blue); cursor:pointer; font-size:0.7rem">EDITAR</button>
+        </td>
+      </tr>`;
+    }).join("");
+  }
+
+  function actualizarStats() {
+    document.getElementById("statTotal").textContent = pedidosCache.length;
+    document.getElementById("statPendiente").textContent =
+      pedidosCache.filter(p => (p.estadoProduccion || p.estado) === 'pendiente').length;
+    document.getElementById("statEntregado").textContent =
+      pedidosCache.filter(p => (p.estadoProduccion || p.estado) === 'entregado').length;
+  }
+
+  function toast(msg, color) {
+    const t = document.getElementById("toast");
+    t.textContent = msg; t.style.borderLeftColor = color;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2500);
+  }
+
+  function limpiarForm() {
+    document.getElementById("editId").value = "";
+    document.getElementById("cliente").value = "";
+    document.getElementById("telefono").value = "";
+    limpiarProducto();
+    document.getElementById("formTitle").textContent = "◆ Nuevo Pedido de Cliente";
+    document.getElementById("cancelarBtn").style.display = "none";
+  }
+
+  inicializar();
+</script>
+</body>
+</html>

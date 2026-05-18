@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OPACRE - Gestión de Productos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon-32x32.png">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --surface2: #121212;
+      --border: #222222;
+      --accent-green: #4CAF50;
+      --accent-yellow: #FFEB3B;
+      --accent-blue: #2196F3;
+      --text: #ffffff;
+      --text-muted: #666666;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      background-image: radial-gradient(circle at 0% 0%, #151515 0%, #000 100%);
+    }
+
+    /* --- Header Estilo OPACRE --- */
+    .header {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-brand { display: flex; align-items: center; gap: 14px; }
+
+    .header h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text);
+      border-bottom: 2px solid var(--text);
+      line-height: 1;
+      padding-bottom: 4px;
+    }
+
+    .header-stats { display: flex; gap: 20px; }
+
+    .stat-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .7rem;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      text-transform: uppercase;
+    }
+    .stat-pill span { color: var(--accent-yellow); font-weight: 700; }
+
+    /* --- Layout --- */
+    .layout { display: grid; grid-template-columns: 360px 1fr; min-height: calc(100vh - 80px); }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .form-title {
+      font-family: 'Cinzel', serif;
+      font-size: .8rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--accent-blue);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .form-group label {
+      font-size: .65rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .form-group input {
+      background: #000;
+      border: 1px solid var(--border);
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 12px;
+      outline: none;
+      transition: all .2s;
+      width: 100%;
+    }
+
+    .form-group input:focus { border-color: var(--accent-green); }
+
+    .btn-guardar {
+      background: var(--text);
+      color: #000;
+      border: none;
+      font-family: 'Cinzel', serif;
+      font-size: .8rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      padding: 16px;
+      cursor: pointer;
+      text-transform: uppercase;
+      margin-top: 10px;
+    }
+    .btn-guardar:hover { background: var(--accent-yellow); }
+
+    /* --- Main --- */
+    .main { padding: 40px; }
+
+    .search-wrap { position: relative; max-width: 350px; margin-bottom: 25px; }
+    .search-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--accent-blue); width: 14px; }
+    .search-wrap input {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 10px 10px 10px 38px;
+      width: 100%;
+      font-size: .85rem;
+    }
+
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); }
+
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .65rem;
+      color: var(--accent-blue);
+      padding: 15px;
+      text-align: left;
+      border-bottom: 2px solid var(--border);
+      letter-spacing: 1px;
+    }
+
+    tbody tr { border-bottom: 1px solid var(--border); transition: .2s; }
+    tbody tr:hover { background: #0d0d0d; }
+
+    td { padding: 15px; font-size: .88rem; }
+
+    .price-tag { color: var(--accent-green); font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+    .code-tag { color: var(--text-muted); font-family: 'JetBrains Mono', monospace; font-size: .75rem; }
+
+    .btn-action.del {
+        border: 1px solid #ff5252;
+        color: #ff5252;
+        background: transparent;
+        padding: 5px;
+        cursor: pointer;
+    }
+    .btn-action.del:hover { background: #ff5252; color: #fff; }
+
+    #toast {
+      position: fixed; bottom: 30px; right: 30px;
+      background: #111; color: #fff;
+      padding: 15px 25px;
+      border-left: 4px solid var(--accent-green);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .8rem;
+      opacity: 0;
+      transition: .3s;
+      pointer-events: none;
+    }
+    #toast.show { opacity: 1; transform: translateY(-10px); }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-brand">
+    <svg width="35" height="35" viewBox="0 0 100 100">
+      <circle cx="50" cy="35" r="25" fill="#4CAF50" opacity="0.9"/>
+      <circle cx="35" cy="65" r="25" fill="#FFEB3B" opacity="0.9"/>
+      <circle cx="65" cy="65" r="25" fill="#2196F3" opacity="0.9"/>
+    </svg>
+    <h1>OPACRE</h1>
+  </div>
+  <div class="header-stats">
+    <div class="stat-pill">SKU TOTAL: <span id="statTotal">0</span></div>
+    <div class="stat-pill">STOCK GLOBAL: <span id="statStock">0</span></div>
+  </div>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="form-title">◆ Alta de Producto</div>
+    <div class="form-group">
+      <label>Código Interno</label>
+      <input type="text" id="codigo" placeholder="ID-000">
+    </div>
+    <div class="form-group">
+      <label>Nombre Descriptivo</label>
+      <input type="text" id="nombre" placeholder="Nombre comercial">
+    </div>
+    <div class="form-group">
+      <label>Valor Unitario ($)</label>
+      <input type="number" id="precio" placeholder="0.00" step="0.01">
+    </div>
+    <button class="btn-guardar" onclick="agregarProducto()">Registrar en Inventario</button>
+  </aside>
+
+  <main class="main">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="buscar" placeholder="Filtrar por código o nombre..." oninput="renderTabla()">
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+        <tr>
+          <th>CÓDIGO</th>
+          <th>PRODUCTO</th>
+          <th>PRECIO</th>
+          <th>CANTIDAD</th>
+          <th>ACCIONES</th>
+        </tr>
+        </thead>
+        <tbody id="productoTableBody">
+        <tr><td colspan="5" style="text-align:center; padding:40px; color:var(--text-muted);">Accediendo a la base de datos...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  /* Funcionalidad original preservada */
+  const API = "http://localhost:8081/api/productos";
+  let cache = [];
+  let toastTimer;
+
+  async function cargarProductos() {
+    try {
+      const r = await fetch(API);
+      cache = await r.json();
+      renderTabla(); actualizarStats();
+    } catch(e) {
+      document.getElementById("productoTableBody").innerHTML = `<tr><td colspan="5" style="text-align:center; color:#ff5252; padding:40px;">ERROR DE CONEXIÓN CON EL SERVIDOR</td></tr>`;
+    }
+  }
+
+  async function agregarProducto() {
+    const codigo = document.getElementById("codigo").value.trim();
+    const nombre = document.getElementById("nombre").value.trim();
+    const precio = document.getElementById("precio").value;
+    if (!codigo || !nombre || !precio) { toast("ERROR: Campos incompletos", "#ff5252"); return; }
+
+    const res = await fetch(API, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ codigo, nombre, precio: parseFloat(precio), cantidad: 0 })
+    });
+
+    if (res.ok) {
+      ["codigo","nombre","precio"].forEach(id => document.getElementById(id).value = "");
+      await cargarProductos();
+      toast("SISTEMA: Producto registrado", "var(--accent-green)");
+    } else { toast("ERROR: No se pudo crear", "#ff5252"); }
+  }
+
+  async function eliminarProducto(id) {
+    if (!confirm("¿ELIMINAR PRODUCTO DEL SISTEMA?")) return;
+    await fetch(`${API}/${id}`, { method: "DELETE" });
+    await cargarProductos();
+    toast("SISTEMA: Producto purgado", "#ff5252");
+  }
+
+  function renderTabla() {
+    const q = document.getElementById("buscar").value.toLowerCase();
+    const data = cache.filter(p => !q || p.nombre.toLowerCase().includes(q) || p.codigo.toLowerCase().includes(q));
+    const tbody = document.getElementById("productoTableBody");
+
+    if (!data.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:50px; color:#444;">DATA_NOT_FOUND</td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = data.map(p => `
+      <tr>
+        <td class="code-tag">${esc(p.codigo)}</td>
+        <td style="font-weight:600; letter-spacing: 0.5px;">${esc(p.nombre).toUpperCase()}</td>
+        <td class="price-tag">$ ${parseFloat(p.precio).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+        <td style="font-family:'JetBrains Mono'">${p.cantidad || 0}</td>
+        <td>
+          <button class="btn-action del" onclick="eliminarProducto('${p.id}')">
+            PURGAR
+          </button>
+        </td>
+      </tr>`).join("");
+  }
+
+  function actualizarStats() {
+    document.getElementById("statTotal").textContent = cache.length;
+    document.getElementById("statStock").textContent = cache.reduce((a, p) => a + (p.cantidad || 0), 0);
+  }
+
+  function esc(s) { return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+  function toast(msg, color) {
+    const el = document.getElementById("toast");
+    el.textContent = msg; el.style.borderLeftColor = color;
+    el.classList.add("show"); clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+  }
+
+  cargarProductos();
+</script>
+</body>
+</html>

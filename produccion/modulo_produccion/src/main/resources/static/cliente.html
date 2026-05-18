@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OPACRE - Gestión de Clientes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon-32x32.png">
+  <style>
+
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --surface2: #151515;
+      --border: #222222;
+      --accent-green: #4CAF50;
+      --accent-yellow: #FFEB3B;
+      --accent-blue: #2196F3;
+      --text: #ffffff;
+      --text-muted: #777777;
+      --red: #ff5252;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      background-image: radial-gradient(circle at top right, #111 0%, #000 100%);
+    }
+
+    /* --- Header --- */
+    .header {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-brand { display: flex; align-items: center; gap: 14px; }
+
+    .header h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text);
+      border-bottom: 2px solid var(--text);
+      line-height: 1;
+      padding-bottom: 4px;
+    }
+
+    .header-stats { display: flex; gap: 16px; }
+
+    .stat-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .75rem;
+      color: var(--accent-yellow);
+      border: 1px solid var(--accent-yellow);
+      padding: 4px 12px;
+      letter-spacing: 1px;
+    }
+
+    /* --- Layout --- */
+    .layout { display: grid; grid-template-columns: 380px 1fr; min-height: calc(100vh - 85px); }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .form-title {
+      font-family: 'Cinzel', serif;
+      font-size: .85rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--accent-blue);
+      margin-bottom: 10px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+
+    .form-group label {
+      font-size: .65rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .form-group input {
+      background: #000;
+      border: 1px solid var(--border);
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      padding: 12px;
+      outline: none;
+      transition: all .2s;
+      width: 100%;
+    }
+
+    .form-group input:focus {
+      border-color: var(--accent-green);
+      background: #050505;
+    }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* --- Botones --- */
+    .btn-guardar {
+      background: var(--text);
+      color: #000;
+      border: none;
+      font-family: 'Cinzel', serif;
+      font-size: .85rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      padding: 15px;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: 0.2s;
+      width: 100%;
+    }
+    .btn-guardar:hover { background: var(--accent-yellow); transform: translateY(-1px); }
+
+    .btn-cancelar {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .7rem;
+      padding: 10px;
+      cursor: pointer;
+      text-transform: uppercase;
+      width: 100%;
+      display: none;
+    }
+
+    /* --- Main Content --- */
+    .main { padding: 40px; display: flex; flex-direction: column; gap: 24px; }
+
+    .search-wrap { position: relative; max-width: 400px; }
+    .search-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--accent-blue); width: 16px; }
+    .search-wrap input {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 12px 12px 40px;
+      width: 100%;
+      outline: none;
+      font-family: 'Inter', sans-serif;
+    }
+    .search-wrap input:focus { border-color: var(--accent-green); }
+
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); }
+
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .65rem;
+      color: var(--accent-blue);
+      padding: 15px;
+      text-align: left;
+      border-bottom: 2px solid var(--border);
+      letter-spacing: 1px;
+    }
+
+    tbody tr { border-bottom: 1px solid var(--border); transition: .2s; }
+    tbody tr:hover { background: #0c0c0c; }
+
+    td { padding: 15px; font-size: .9rem; color: #eee; }
+
+    .actions { display: flex; gap: 8px; }
+
+    .btn-action {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: .2s;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .72rem;
+      letter-spacing: 1px;
+    }
+    .btn-action:hover.edit { border-color: var(--accent-yellow); color: var(--accent-yellow); }
+    .btn-action:hover.del  { border-color: var(--red); color: var(--red); }
+
+    /* Toast */
+    #toast {
+      position: fixed; bottom: 30px; right: 30px;
+      background: #111; color: #fff;
+      padding: 16px 24px;
+      border-left: 4px solid var(--accent-green);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .8rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: .3s;
+      z-index: 999;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-brand">
+    <svg width="35" height="35" viewBox="0 0 100 100">
+      <circle cx="50" cy="35" r="25" fill="#4CAF50" opacity="0.9"/>
+      <circle cx="35" cy="65" r="25" fill="#FFEB3B" opacity="0.9"/>
+      <circle cx="65" cy="65" r="25" fill="#2196F3" opacity="0.9"/>
+    </svg>
+    <h1>OPACRE</h1>
+  </div>
+  <div class="header-stats">
+    <div class="stat-pill">CLIENTES REGISTRADOS: <span id="statTotal">0</span></div>
+    <div class="stat-pill">CIUDADES: <span id="statCiudades">0</span></div>
+  </div>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="form-title" id="formTitle">◆ Nuevo Cliente</div>
+    <input type="hidden" id="editId">
+
+    <div class="form-group">
+      <label>Nombre Completo</label>
+      <input type="text" id="nombre" placeholder="...">
+    </div>
+
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="email" placeholder="correo@ejemplo.com">
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Edad</label>
+        <input type="number" id="edad" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label>Ciudad</label>
+        <input type="text" id="ciudad" placeholder="...">
+      </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
+      <button class="btn-guardar" onclick="guardarCliente()">Ejecutar Registro</button>
+      <button class="btn-cancelar" id="cancelarBtn" onclick="cancelar()">Abortar Edición</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="toolbar">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="buscar" placeholder="Filtrar base de datos..." oninput="renderTabla()">
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+        <tr>
+          <th>NOMBRE</th>
+          <th>EMAIL</th>
+          <th>EDAD</th>
+          <th>CIUDAD</th>
+          <th>ACCIONES</th>
+        </tr>
+        </thead>
+        <tbody id="clientesTabla">
+        <tr><td colspan="5" style="text-align:center; padding:50px; color:var(--text-muted);">Sincronizando con servidor...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const API = "http://localhost:8081/api/clientes";
+  let cache = [];
+  let toastTimer;
+
+  async function cargarClientes() {
+    try {
+      const r = await fetch(API);
+      cache = await r.json();
+      renderTabla(); actualizarStats();
+    } catch(e) {
+      document.getElementById("clientesTabla").innerHTML = `<tr><td colspan="5" style="text-align:center; color:#ff5252; padding:40px;">ERROR DE CONEXIÓN CON EL NODO CENTRAL</td></tr>`;
+    }
+  }
+
+  async function guardarCliente() {
+    const id     = document.getElementById("editId").value;
+    const nombre = document.getElementById("nombre").value.trim();
+    const email  = document.getElementById("email").value.trim();
+    const edad   = document.getElementById("edad").value;
+    const ciudad = document.getElementById("ciudad").value.trim();
+    if (!nombre || !email || !ciudad) { toast("ERROR: Campos obligatorios vacíos", "#ff5252"); return; }
+    const payload = { nombre, email, edad: parseInt(edad)||0, ciudad };
+    const res = await fetch(id ? `${API}/${id}` : API, {
+      method: id ? "PUT" : "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    if (res.ok) { limpiarForm(); await cargarClientes(); toast(id ? "SISTEMA: Registro actualizado" : "SISTEMA: Registro exitoso", "var(--accent-green)"); }
+    else { toast("ERROR: Fallo en la escritura", "#ff5252"); }
+  }
+
+  function editarCliente(id) {
+    const c = cache.find(x => x.id == id); if (!c) return;
+    document.getElementById("editId").value  = c.id;
+    document.getElementById("nombre").value  = c.nombre;
+    document.getElementById("email").value   = c.email;
+    document.getElementById("edad").value    = c.edad;
+    document.getElementById("ciudad").value  = c.ciudad;
+    document.getElementById("formTitle").textContent = "Editando Registro";
+    document.getElementById("cancelarBtn").style.display = "block";
+  }
+
+  async function eliminarCliente(id) {
+    if (!confirm("¿CONFIRMAR ELIMINACIÓN PERMANENTE?")) return;
+    await fetch(`${API}/${id}`, { method: "DELETE" });
+    await cargarClientes();
+    toast("SISTEMA: Registro eliminado", "#ff5252");
+  }
+
+  function limpiarForm() {
+    ["editId","nombre","email","edad","ciudad"].forEach(id => document.getElementById(id).value = "");
+    document.getElementById("formTitle").textContent = "Nuevo Cliente";
+    document.getElementById("cancelarBtn").style.display = "none";
+  }
+
+  function cancelar() { limpiarForm(); toast("SISTEMA: Operación abortada", "var(--accent-blue)"); }
+
+  function renderTabla() {
+    const q = document.getElementById("buscar").value.toLowerCase();
+    const data = cache.filter(c => !q || c.nombre.toLowerCase().includes(q) || (c.email||"").toLowerCase().includes(q) || (c.ciudad||"").toLowerCase().includes(q));
+    const tbody = document.getElementById("clientesTabla");
+    if (!data.length) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:60px; color:#444;">SIN COINCIDENCIAS EN LA BASE DE DATOS</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = data.map(c => `
+      <tr>
+        <td style="font-weight:600; color:var(--accent-yellow)">${esc(c.nombre)}</td>
+        <td style="color:#aaa; font-size:.85rem">${esc(c.email)}</td>
+        <td style="font-family:'JetBrains Mono'; font-size:.8rem">${c.edad||'—'}</td>
+        <td>${esc(c.ciudad||'—')}</td>
+        <td><div class="actions">
+          <button class="btn-action edit" onclick="editarCliente('${c.id}')">EDITAR</button>
+          <button class="btn-action del"  onclick="eliminarCliente('${c.id}')">X</button>
+        </div></td>
+      </tr>`).join("");
+  }
+
+  function actualizarStats() {
+    document.getElementById("statTotal").textContent = cache.length;
+    const ciudades = new Set(cache.map(c => c.ciudad).filter(Boolean));
+    document.getElementById("statCiudades").textContent = ciudades.size;
+  }
+
+  function esc(s) { return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+  function toast(msg, color="var(--accent-green)") {
+    const el = document.getElementById("toast");
+    el.textContent = msg; el.style.borderLeftColor = color;
+    el.classList.add("show"); clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+  }
+
+  cargarClientes();
+</script>
+</body>
+</html>
