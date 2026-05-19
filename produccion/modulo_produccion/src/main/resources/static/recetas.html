@@ -12,16 +12,15 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg: #000000;              /* Fondo negro de la imagen */
-      --surface: #111111;         /* Superficies oscuras */
+      --bg: #000000;
+      --surface: #111111;
       --surface2: #1a1a1a;
       --border: #333333;
-      --accent-green: #4CAF50;    /* Verde del logo */
-      --accent-yellow: #FFEB3B;   /* Amarillo del logo */
-      --accent-blue: #2196F3;     /* Azul del logo */
+      --accent-green: #4CAF50;
+      --accent-yellow: #FFEB3B;
+      --accent-blue: #2196F3;
       --text: #ffffff;
       --text-muted: #888888;
-      --radius: 0px;              /* Estilo más industrial/recto */
     }
 
     body {
@@ -32,7 +31,6 @@
       background-image: radial-gradient(circle at 80% 20%, #1a1a1a 0%, #000000 100%);
     }
 
-    /* --- Header Estilo OPACRE --- */
     .header {
       background: var(--bg);
       border-bottom: 1px solid var(--border);
@@ -67,7 +65,6 @@
       padding: 4px 12px;
     }
 
-    /* --- Layout --- */
     .layout { display: grid; grid-template-columns: 380px 1fr; min-height: calc(100vh - 80px); }
 
     .sidebar {
@@ -117,7 +114,6 @@
       box-shadow: 0 0 10px rgba(76, 175, 80, 0.2);
     }
 
-    /* --- Botones --- */
     .btn-add {
       background: transparent;
       color: var(--accent-green);
@@ -144,27 +140,31 @@
     }
     .btn-guardar:hover { background: var(--accent-yellow); }
 
-    /* --- Tablas y Listas --- */
-    .insumos-preview { border: 1px solid var(--border); background: #000; }
+    .insumos-preview { border: 1px solid var(--border); background: #000; max-height: 300px; overflow-y: auto; }
     .insumos-preview-header {
         background: var(--surface2);
         padding: 10px;
         font-family: 'JetBrains Mono', monospace;
         font-size: .65rem;
         color: var(--text-muted);
-        display: grid; grid-template-columns: 1fr 80px 36px;
+        display: grid;
+        grid-template-columns: 1fr 80px 36px;
+        position: sticky;
+        top: 0;
     }
 
     .insumo-row {
         padding: 12px;
         border-top: 1px solid var(--border);
-        display: grid; grid-template-columns: 1fr 80px 36px;
+        display: grid;
+        grid-template-columns: 1fr 80px 36px;
         font-size: .85rem;
+        align-items: center;
     }
 
-    .main { padding: 40px; }
+    .main { padding: 40px; overflow-x: auto; }
 
-    .table-wrap { background: var(--surface); border: 1px solid var(--border); }
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); overflow-x: auto; }
 
     table { width: 100%; border-collapse: collapse; }
     thead th {
@@ -182,17 +182,39 @@
         border: 1px solid #ff5252;
         color: #ff5252;
         background: transparent;
-        padding: 4px;
+        padding: 6px 12px;
         cursor: pointer;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: .7rem;
     }
     .btn-action.del:hover { background: #ff5252; color: #fff; }
 
+    .btn-clear {
+      background: transparent;
+      border: 1px solid var(--text-muted);
+      color: var(--text-muted);
+      padding: 8px;
+      cursor: pointer;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .7rem;
+      margin-top: 10px;
+      width: 100%;
+    }
+    .btn-clear:hover { background: var(--text-muted); color: #000; }
+
     #toast {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        padding: 15px 25px;
+        opacity: 0;
+        transition: 0.3s;
+        pointer-events: none;
+        z-index: 1000;
         background: var(--surface2);
-        border: 1px solid var(--accent-blue);
+        border-left: 4px solid var(--accent-blue);
         color: #fff;
         font-family: 'JetBrains Mono', monospace;
-        border-radius: 0;
     }
   </style>
 </head>
@@ -229,7 +251,7 @@
     <div class="form-row" style="display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end;">
       <div class="form-group">
         <label>Cantidad Unidades</label>
-        <input type="number" id="cantidadInput" placeholder="0">
+        <input type="number" id="cantidadInput" placeholder="0" step="1" min="1">
       </div>
       <button class="btn-add" onclick="agregarInsumo()">+ Añadir</button>
     </div>
@@ -243,6 +265,7 @@
     </div>
 
     <button class="btn-guardar" onclick="guardarRecetas()">PROCESAR Y GUARDAR</button>
+    <button class="btn-clear" onclick="limpiarManifiesto()">LIMPIAR MANIFIESTO</button>
   </aside>
 
   <main class="main">
@@ -258,47 +281,78 @@
         </tr>
         </thead>
         <tbody id="tablaRecetas">
-        <tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Sincronizando...</td></tr>
+        <tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Cargando...</td></tr>
         </tbody>
       </table>
     </div>
   </main>
 </div>
 
-<div id="toast" style="position: fixed; bottom: 20px; right: 20px; padding: 15px 25px; opacity: 0; transition: 0.3s; pointer-events: none; z-index: 1000;"></div>
+<div id="toast"></div>
 
 <script>
-  /* MANTENIENDO TODA TU LÓGICA ORIGINAL */
   const API_URL = "http://localhost:8081/api";
   let insumosSeleccionados = [];
   let toastTimer;
 
   async function cargarProductos() {
     try {
-        const res = await fetch(`${API_URL}/productos`);
-        const data = await res.json();
-        document.getElementById("productoSelect").innerHTML = data.map(p => `<option value="${p.id}">${esc(p.nombre)}</option>`).join("");
-    } catch(e) { console.error("Error cargando productos"); }
+      const res = await fetch(`${API_URL}/productos`);
+      const data = await res.json();
+      const select = document.getElementById("productoSelect");
+      select.innerHTML = '<option value="">Seleccionar producto...</option>';
+      data.forEach(p => {
+        select.innerHTML += `<option value="${p.id}">${esc(p.nombre)} (${p.codigo || 'Sin código'})</option>`;
+      });
+    } catch(e) {
+      console.error("Error cargando productos", e);
+      toast("ERROR: No se pudieron cargar los productos", "#ff5252");
+    }
   }
 
   async function cargarInsumos() {
     try {
-        const res = await fetch(`${API_URL}/insumos`);
-        const data = await res.json();
-        document.getElementById("insumoSelect").innerHTML = data.map(i => `<option value="${i.id}">${esc(i.nombre)}</option>`).join("");
-    } catch(e) { console.error("Error cargando insumos"); }
+      const res = await fetch(`${API_URL}/insumos`);
+      const data = await res.json();
+      const select = document.getElementById("insumoSelect");
+      select.innerHTML = '<option value="">Seleccionar insumo...</option>';
+      data.forEach(i => {
+        select.innerHTML += `<option value="${i.id}">${esc(i.nombre)} (Stock: ${i.cantidad || 0})</option>`;
+      });
+    } catch(e) {
+      console.error("Error cargando insumos", e);
+      toast("ERROR: No se pudieron cargar los insumos", "#ff5252");
+    }
   }
 
   function agregarInsumo() {
     const sel = document.getElementById("insumoSelect");
     const id = sel.value;
-    const nombre = sel.selectedOptions[0]?.text || "";
+    if (!id) {
+      toast("ERROR: Seleccione un insumo", "#ff5252");
+      return;
+    }
+    const nombre = sel.selectedOptions[0]?.text.split(' (')[0] || "";
     const cant = document.getElementById("cantidadInput").value;
-    if (!cant || cant <= 0) { toast("ERROR: Cantidad no válida", "#ff5252"); return; }
-    if (insumosSeleccionados.find(i => i.insumoId == id)) { toast("AVISO: Insumo duplicado", "var(--accent-yellow)"); return; }
-    insumosSeleccionados.push({ insumoId: id, insumoNombre: nombre, cantidad: cant });
+    if (!cant || cant <= 0) {
+      toast("ERROR: Cantidad no válida", "#ff5252");
+      return;
+    }
+
+    if (insumosSeleccionados.find(i => i.insumoId === id)) {
+      toast("AVISO: Insumo ya agregado al manifiesto", "var(--accent-yellow)");
+      return;
+    }
+
+    insumosSeleccionados.push({
+      insumoId: id,
+      insumoNombre: nombre,
+      cantidad: parseInt(cant)
+    });
+
     document.getElementById("cantidadInput").value = "";
     renderInsumosPreview();
+    toast(`✓ ${nombre} agregado al manifiesto`, "var(--accent-green)");
   }
 
   function renderInsumosPreview() {
@@ -315,187 +369,202 @@
     insumosSeleccionados.forEach((ins, i) => {
       const row = document.createElement("div");
       row.className = "insumo-row";
-      row.innerHTML = `<span>${esc(ins.insumoNombre)}</span><span style="font-family:'JetBrains Mono'">${ins.cantidad}</span><button style="background:none; border:none; color:#ff5252; cursor:pointer;" onclick="quitarInsumo(${i})">✕</button>`;
+      row.innerHTML = `
+        <span>${esc(ins.insumoNombre)}</span>
+        <span style="font-family:'JetBrains Mono'">${ins.cantidad}</span>
+        <button style="background:none; border:none; color:#ff5252; cursor:pointer; font-size:1.2rem;" onclick="quitarInsumo(${i})">✕</button>
+      `;
       preview.appendChild(row);
     });
   }
 
   function quitarInsumo(i) {
+    const removed = insumosSeleccionados[i];
     insumosSeleccionados.splice(i, 1);
     renderInsumosPreview();
+    toast(`✗ ${removed.insumoNombre} removido`, "#ff5252");
+  }
+
+  function limpiarManifiesto() {
+    if (insumosSeleccionados.length === 0) return;
+    insumosSeleccionados = [];
+    renderInsumosPreview();
+    toast("Manifiesto limpiado", "var(--accent-yellow)");
   }
 
   async function guardarRecetas() {
+    const productoId = document.getElementById("productoSelect").value;
 
-  const productoId = document.getElementById("productoSelect").value;
-
-  if (!productoId || !insumosSeleccionados.length) {
-    toast("ERROR: Faltan datos", "#ff5252");
-    return;
-  }
-
-  try {
-
-    for (const ins of insumosSeleccionados) {
-
-      await fetch(`${API_URL}/productos/${productoId}/receta`, {
-
-        method: "POST",
-
-        headers: {
-          "Content-Type": "application/json"
-        },
-
-        body: JSON.stringify({
-
-          insumoId: ins.insumoId,
-          nombre: ins.insumoNombre,
-          cantidadNecesaria: Number(ins.cantidad)
-
-        })
-
-      });
-
-    }
-
-    insumosSeleccionados = [];
-
-    renderInsumosPreview();
-
-    await listarRecetas();
-
-    toast("SISTEMA: Receta procesada", "var(--accent-green)");
-
-  } catch(e) {
-
-    console.error(e);
-
-    toast("ERROR procesando receta", "#ff5252");
-
-  }
-}
-
-  async function listarRecetas() {
-
-  try {
-
-    const res = await fetch(`${API_URL}/productos`);
-
-    const productos = await res.json();
-
-    const tbody = document.getElementById("tablaRecetas");
-
-    let filas = [];
-
-    let total = 0;
-
-    productos.forEach(producto => {
-
-      if (producto.receta && producto.receta.length > 0) {
-
-        producto.receta.forEach(insumo => {
-
-          total++;
-
-          filas.push(`
-
-            <tr>
-
-              <td style="font-weight:600; color:var(--accent-yellow)">
-                ${esc(producto.nombre)}
-              </td>
-
-              <td style="color:var(--text-muted)">
-                ${esc(insumo.nombre)}
-              </td>
-
-              <td style="font-family:'JetBrains Mono'">
-                ${insumo.cantidadNecesaria}
-              </td>
-
-              <td>
-
-                <button
-                  class="btn-action del"
-                  onclick="eliminarReceta('${producto.id}','${insumo.insumoId}')">
-
-                  ELIMINAR
-
-                </button>
-
-              </td>
-
-            </tr>
-
-          `);
-
-        });
-
-      }
-
-    });
-
-    document.getElementById("statTotal").textContent = total;
-
-    if (!filas.length) {
-
-      tbody.innerHTML = `
-        <tr>
-          <td colspan="4"
-              style="text-align:center; padding:40px; color:#444;">
-            DATABASE EMPTY
-          </td>
-        </tr>
-      `;
-
+    if (!productoId) {
+      toast("ERROR: Seleccione un producto", "#ff5252");
       return;
     }
 
-    tbody.innerHTML = filas.join("");
+    if (!insumosSeleccionados.length) {
+      toast("ERROR: Agregue al menos un insumo al manifiesto", "#ff5252");
+      return;
+    }
 
-  } catch(e) {
+    const btn = event.target;
+    const originalText = btn.textContent;
+    btn.textContent = "PROCESANDO...";
+    btn.disabled = true;
 
-    console.error("Error listando recetas", e);
+    try {
+      // Obtener el producto actual
+      const getRes = await fetch(`${API_URL}/productos/${productoId}`);
+      if (!getRes.ok) throw new Error('Error obteniendo producto');
+      const productoActual = await getRes.json();
 
-  }
-}
+      // Recetas existentes
+      const recetasExistentes = productoActual.receta || [];
 
-  async function eliminarReceta(productoId, insumoId) {
+      // Nuevas recetas del manifiesto
+      const nuevasRecetas = insumosSeleccionados.map(ins => ({
+        insumoId: ins.insumoId,
+        nombre: ins.insumoNombre,
+        cantidadNecesaria: ins.cantidad
+      }));
 
-  if (!confirm("¿CONFIRMAR ELIMINACIÓN?")) return;
-
-  try {
-
-    await fetch(
-      `${API_URL}/productos/${productoId}/receta/${insumoId}`,
-      {
-        method: "DELETE"
+      // Combinar (evitando duplicados)
+      const recetasCombinadas = [...recetasExistentes];
+      for (const nueva of nuevasRecetas) {
+        const existe = recetasCombinadas.find(r => r.insumoId === nueva.insumoId);
+        if (existe) {
+          toast(`⚠️ ${nueva.nombre} ya existe en la receta`, "var(--accent-yellow)");
+        } else {
+          recetasCombinadas.push(nueva);
+        }
       }
-    );
 
-    await listarRecetas();
+      // Actualizar el producto completo con PUT
+      const updateRes = await fetch(`${API_URL}/productos/${productoId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...productoActual,
+          receta: recetasCombinadas,
+          esProduccionPropia: true
+        })
+      });
 
-    toast("SISTEMA: Registro purgado", "#ff5252");
+      if (!updateRes.ok) throw new Error('Error guardando receta');
 
-  } catch(e) {
+      // Limpiar manifiesto y recargar
+      insumosSeleccionados = [];
+      renderInsumosPreview();
+      await listarRecetas();
 
-    console.error(e);
+      toast(`✓ Receta actualizada con ${nuevasRecetas.length} insumo(s)`, "var(--accent-green)");
 
-    toast("ERROR eliminando receta", "#ff5252");
-
+    } catch(e) {
+      console.error("Error guardando receta", e);
+      toast("ERROR: No se pudo guardar la receta", "#ff5252");
+    } finally {
+      btn.textContent = originalText;
+      btn.disabled = false;
+    }
   }
-}
 
-  function esc(s) { return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  async function listarRecetas() {
+    try {
+      const res = await fetch(`${API_URL}/productos`);
+      if (!res.ok) throw new Error('Error listando recetas');
+      const productos = await res.json();
+      const tbody = document.getElementById("tablaRecetas");
+
+      let filas = [];
+      let total = 0;
+
+      productos.forEach(producto => {
+        if (producto.receta && producto.receta.length > 0) {
+          producto.receta.forEach(insumo => {
+            total++;
+            filas.push(`
+              <tr>
+                <td style="font-weight:600; color:var(--accent-yellow)">
+                  ${esc(producto.nombre)}
+                </td>
+                <td style="color:var(--text-muted)">
+                  ${esc(insumo.nombre)}
+                </td>
+                <td style="font-family:'JetBrains Mono'">
+                  ${insumo.cantidadNecesaria}
+                </td>
+                <td>
+                  <button class="btn-action del" onclick="eliminarInsumoDeReceta('${producto.id}','${insumo.insumoId}','${esc(producto.nombre)}','${esc(insumo.nombre)}')">
+                    ELIMINAR
+                  </button>
+                </td>
+              </tr>
+            `);
+          });
+        }
+      });
+
+      document.getElementById("statTotal").textContent = total;
+
+      if (!filas.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:40px; color:#444;">NO HAY RECETAS REGISTRADAS</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filas.join("");
+
+    } catch(e) {
+      console.error("Error listando recetas", e);
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:40px; color:#ff5252;">ERROR CARGANDO DATOS</td></tr>`;
+    }
+  }
+
+  async function eliminarInsumoDeReceta(productoId, insumoId, productoNombre, insumoNombre) {
+    if (!confirm(`¿ELIMINAR ${insumoNombre} de la receta de ${productoNombre}?`)) return;
+
+    try {
+      const getRes = await fetch(`${API_URL}/productos/${productoId}`);
+      if (!getRes.ok) throw new Error('Error obteniendo producto');
+      const producto = await getRes.json();
+
+      const nuevasRecetas = producto.receta.filter(r => r.insumoId !== insumoId);
+
+      const updateRes = await fetch(`${API_URL}/productos/${productoId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...producto,
+          receta: nuevasRecetas
+        })
+      });
+
+      if (!updateRes.ok) throw new Error('Error eliminando insumo');
+
+      await listarRecetas();
+      toast(`✓ ${insumoNombre} eliminado de ${productoNombre}`, "#ff5252");
+
+    } catch(e) {
+      console.error("Error eliminando insumo", e);
+      toast("ERROR eliminando insumo de la receta", "#ff5252");
+    }
+  }
+
+  function esc(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
 
   function toast(msg, color) {
     const el = document.getElementById("toast");
-    el.textContent = msg; el.style.borderLeft = `4px solid ${color}`;
-    el.style.opacity = "1"; el.style.pointerEvents = "auto";
+    el.textContent = msg;
+    el.style.borderLeft = `4px solid ${color}`;
+    el.style.opacity = "1";
+    el.style.pointerEvents = "auto";
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.style.opacity = "0"; el.style.pointerEvents = "none"; }, 2800);
+    toastTimer = setTimeout(() => {
+      el.style.opacity = "0";
+      el.style.pointerEvents = "none";
+    }, 3000);
   }
 
+  // Inicializar
   cargarProductos();
   cargarInsumos();
   listarRecetas();
