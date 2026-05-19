@@ -1,5 +1,6 @@
+// Bug 9 fix: centralizar toda la lógica de llamadas a la API aquí
+
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8082';
-const PROD_URL = import.meta.env.VITE_PROD_URL || 'http://localhost:8081';
 
 const getToken = () => localStorage.getItem('jwtToken');
 
@@ -10,7 +11,7 @@ const headers = (extra = {}) => ({
 });
 
 export const api = {
-  // ── Auth ────────────────────────────────────────────────────────────────────
+  // Auth
   login: (email, password) =>
     fetch(`${API_URL}/api/auth/login`, {
       method: 'POST',
@@ -25,20 +26,7 @@ export const api = {
       body: JSON.stringify(userData),
     }),
 
-  // ── Catálogo — stock real desde producción ──────────────────────────────────
-  /**
-   * Obtiene el catálogo completo con stock real desde produccion-backend.
-   * stockDisponibleWeb = cantidad - stockMinimoReserva
-   */
-  obtenerCatalogo: () =>
-    fetch(`${PROD_URL}/api/productos`),
-
-  // ── Pedidos ─────────────────────────────────────────────────────────────────
-  /**
-   * Crea un pedido web.
-   * ventas-backend valida tope de 15 unidades y descuenta stock en producción.
-   * Si hay error de stock o tope, retorna { success: false, error: "..." }
-   */
+  // Pedidos
   crearPedido: (orderData) =>
     fetch(`${API_URL}/api/pedidos`, {
       method: 'POST',

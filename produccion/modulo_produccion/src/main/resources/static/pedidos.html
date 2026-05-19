@@ -421,6 +421,39 @@
     document.getElementById("cancelarBtn").style.display = "none";
   }
 
+function editarPedido(id) {
+  const pedido = pedidosCache.find(p => p.id === id);
+  if (!pedido) return;
+
+  const detalle = pedido.detalles && pedido.detalles[0] ? pedido.detalles[0] : {};
+
+  document.getElementById("editId").value = pedido.id;
+  document.getElementById("cliente").value = pedido.clienteId || pedido.cliente || "";
+  document.getElementById("fecha").value = Array.isArray(pedido.fechaPedido)
+    ? `${pedido.fechaPedido[0]}-${String(pedido.fechaPedido[1]).padStart(2,'0')}-${String(pedido.fechaPedido[2]).padStart(2,'0')}`
+    : (pedido.fechaPedido || "");
+  document.getElementById("estado").value = pedido.estadoProduccion || "pendiente";
+  document.getElementById("cantidad").value = detalle.cantidad || 1;
+  document.getElementById("precio").value = detalle.precioUnitario || 0;
+
+  if (detalle.nombre) {
+    document.getElementById("productoId").value = detalle.productoId || "";
+    document.getElementById("productoTagNombre").textContent = detalle.nombre;
+    document.getElementById("productoTag").style.display = "flex";
+  }
+
+  document.getElementById("formTitle").textContent = "◆ Editando Pedido";
+  document.getElementById("guardarBtn").textContent = "Actualizar Pedido";
+  document.getElementById("cancelarBtn").style.display = "block";
+
+  window.scrollTo(0, 0);
+}
+
+function cancelarEdicion() {
+  limpiarForm();
+  document.getElementById("guardarBtn").textContent = "Registrar Pedido";
+}
+
   inicializar();
 </script>
 </body>

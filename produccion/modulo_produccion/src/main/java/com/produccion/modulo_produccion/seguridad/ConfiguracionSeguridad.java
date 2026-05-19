@@ -12,6 +12,11 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.*;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.List;
 
 @Configuration
 @EnableWebSecurity
@@ -38,27 +43,43 @@ public class ConfiguracionSeguridad {
     }
 
     @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration config = new CorsConfiguration();
+        config.setAllowedOrigins(List.of(
+                "http://localhost:3000",
+                "http://localhost:5173",
+                "http://ventas-frontend:3000"
+        ));
+        config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        config.setAllowedHeaders(List.of("*"));
+        config.setAllowCredentials(true);
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", config);
+        return source;
+    }
+
+    @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-            .csrf(csrf -> csrf.disable())
-            .authorizeHttpRequests(auth -> auth
-                // Autenticación pública
-                .requestMatchers("/api/auth/**").permitAll()
-                // Vistas estáticas y recursos del módulo de producción
-                .requestMatchers(
-                    "/", "/index.html",
-                    "/login", "/login.html",
-                    "/registro", "/registro.html",
-                    "/*.html",
-                    "/css/**", "/js/**", "/img/**", "/images/**",
-                    "/*.png", "/*.gif", "/*.ico", "/*.jpg", "/*.svg"
-                ).permitAll()
-                // Todo lo demás requiere token JWT válido
-                .anyRequest().authenticated()
-            )
-            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authenticationProvider(authProvider())
-            .addFilterBefore(filtroJwt, UsernamePasswordAuthenticationFilter.class);
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .csrf(csrf -> csrf.disable())
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/api/auth/**", "/api/productos", "/api/productos/**","/api/products",
+                                "/api/products/**" ,"/api/pedidos").permitAll()
+                        .requestMatchers(
+                                "/", "/index.html",
+                                "/login", "/login.html",
+                                "/registro", "/registro.html",
+                                "/*.html",
+                                "/css/**", "/js/**", "/img/**", "/images/**",
+                                "/*.png", "/*.gif", "/*.ico", "/*.jpg", "/*.svg"
+                        ).permitAll()
+                        .anyRequest().authenticated()
+                )
+                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authenticationProvider(authProvider())
+                .addFilterBefore(filtroJwt, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }

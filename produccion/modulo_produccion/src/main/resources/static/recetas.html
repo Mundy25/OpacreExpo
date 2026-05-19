@@ -326,48 +326,165 @@
   }
 
   async function guardarRecetas() {
-    const productoId = document.getElementById("productoSelect").value;
-    if (!productoId || !insumosSeleccionados.length) { toast("ERROR: Faltan datos", "#ff5252"); return; }
+
+  const productoId = document.getElementById("productoSelect").value;
+
+  if (!productoId || !insumosSeleccionados.length) {
+    toast("ERROR: Faltan datos", "#ff5252");
+    return;
+  }
+
+  try {
 
     for (const ins of insumosSeleccionados) {
-      await fetch(`${API_URL}/recetas`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ producto: { id: productoId }, insumos: { id: ins.insumoId }, cantidad_necesaria: ins.cantidad })
+
+      await fetch(`${API_URL}/productos/${productoId}/receta`, {
+
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+
+          insumoId: ins.insumoId,
+          nombre: ins.insumoNombre,
+          cantidadNecesaria: Number(ins.cantidad)
+
+        })
+
       });
+
     }
+
     insumosSeleccionados = [];
+
     renderInsumosPreview();
+
     await listarRecetas();
+
     toast("SISTEMA: Receta procesada", "var(--accent-green)");
+
+  } catch(e) {
+
+    console.error(e);
+
+    toast("ERROR procesando receta", "#ff5252");
+
   }
+}
 
   async function listarRecetas() {
-    try {
-        const res = await fetch(`${API_URL}/recetas`);
-        const data = await res.json();
-        document.getElementById("statTotal").textContent = data.length;
-        const tbody = document.getElementById("tablaRecetas");
-        if (!data.length) { tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:40px; color:#444;">DATABASE EMPTY</td></tr>`; return; }
-        tbody.innerHTML = data.map(r => `
-          <tr>
-            <td style="font-weight:600; color:var(--accent-yellow)">${esc(r.producto?.nombre||'—')}</td>
-            <td style="color:var(--text-muted)">${esc(r.insumos?.nombre||'—')}</td>
-            <td style="font-family:'JetBrains Mono'">${r.cantidad_necesaria}</td>
-            <td>
-              <button class="btn-action del" onclick="eliminarReceta('${r.id}')">
-                ELIMINAR
-              </button>
-            </td>
-          </tr>`).join("");
-    } catch(e) { console.error("Error listando recetas"); }
-  }
 
-  async function eliminarReceta(id) {
-    if (!confirm("¿CONFIRMAR ELIMINACIÓN?")) return;
-    await fetch(`${API_URL}/recetas/${id}`, { method: "DELETE" });
-    await listarRecetas();
-    toast("SISTEMA: Registro purgado", "#ff5252");
+  try {
+
+    const res = await fetch(`${API_URL}/productos`);
+
+    const productos = await res.json();
+
+    const tbody = document.getElementById("tablaRecetas");
+
+    let filas = [];
+
+    let total = 0;
+
+    productos.forEach(producto => {
+
+      if (producto.receta && producto.receta.length > 0) {
+
+        producto.receta.forEach(insumo => {
+
+          total++;
+
+          filas.push(`
+
+            <tr>
+
+              <td style="font-weight:600; color:var(--accent-yellow)">
+                ${esc(producto.nombre)}
+              </td>
+
+              <td style="color:var(--text-muted)">
+                ${esc(insumo.nombre)}
+              </td>
+
+              <td style="font-family:'JetBrains Mono'">
+                ${insumo.cantidadNecesaria}
+              </td>
+
+              <td>
+
+                <button
+                  class="btn-action del"
+                  onclick="eliminarReceta('${producto.id}','${insumo.insumoId}')">
+
+                  ELIMINAR
+
+                </button>
+
+              </td>
+
+            </tr>
+
+          `);
+
+        });
+
+      }
+
+    });
+
+    document.getElementById("statTotal").textContent = total;
+
+    if (!filas.length) {
+
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="4"
+              style="text-align:center; padding:40px; color:#444;">
+            DATABASE EMPTY
+          </td>
+        </tr>
+      `;
+
+      return;
+    }
+
+    tbody.innerHTML = filas.join("");
+
+  } catch(e) {
+
+    console.error("Error listando recetas", e);
+
   }
+}
+
+  async function eliminarReceta(productoId, insumoId) {
+
+  if (!confirm("¿CONFIRMAR ELIMINACIÓN?")) return;
+
+  try {
+
+    await fetch(
+      `${API_URL}/productos/${productoId}/receta/${insumoId}`,
+      {
+        method: "DELETE"
+      }
+    );
+
+    await listarRecetas();
+
+    toast("SISTEMA: Registro purgado", "#ff5252");
+
+  } catch(e) {
+
+    console.error(e);
+
+    toast("ERROR eliminando receta", "#ff5252");
+
+  }
+}
 
   function esc(s) { return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 

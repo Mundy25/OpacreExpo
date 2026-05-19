@@ -24,7 +24,7 @@ public class Pedidos {
     private String clienteId;
     private String usuarioId;
     private String canal;
-    private String fechaPedido;
+    private Object fechaPedido;
     private DireccionEnvio direccionEnvio;
     private List<DetallePedido> detalles = new ArrayList<>();
     private String estadoProduccion;
@@ -50,8 +50,8 @@ public class Pedidos {
     public String getCanal() { return canal; }
     public void setCanal(String canal) { this.canal = canal; }
 
-    public String getFechaPedido() { return fechaPedido; }
-    public void setFechaPedido(String fechaPedido) { this.fechaPedido = fechaPedido; }
+    public Object getFechaPedido() { return fechaPedido; }
+    public void setFechaPedido(Object fechaPedido) { this.fechaPedido = fechaPedido; }
 
     public DireccionEnvio getDireccionEnvio() { return direccionEnvio; }
     public void setDireccionEnvio(DireccionEnvio direccionEnvio) { this.direccionEnvio = direccionEnvio; }

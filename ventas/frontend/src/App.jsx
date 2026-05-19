@@ -10,25 +10,20 @@ import './App.css'
 
 function App() {
   return (
-     <AuthProvider>
-    <CartProvider>
-      <Router>
-        <div className="App">
-          <Routes>
-            {/* Rutas públicas de autenticación */}
-                          <Route path="/login" element={<Login />} />
-                          <Route path="/registro" element={<Register />} />
-
-
-                          <Route path="/" element={<Home />} />
-                          <Route path="/catalogo" element={<Catalog />} />
-
-
-                          <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </div>
-      </Router>
-    </CartProvider>
+    <AuthProvider>
+      <CartProvider>
+        <Router>
+          <div className="App">
+            <Routes>
+              <Route path="/login" element={<Login />} />
+              <Route path="/registro" element={<Register />} />
+              <Route path="/" element={<Home />} />
+              <Route path="/catalogo" element={<Catalog />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </div>
+        </Router>
+      </CartProvider>
     </AuthProvider>
   )
 }

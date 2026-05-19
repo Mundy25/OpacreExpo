@@ -13,9 +13,8 @@ export const CartProvider = ({ children }) => {
   const [cart, setCart] = useState([]);
   const [cartVisible, setCartVisible] = useState(false);
   const [selectedSizes, setSelectedSizes] = useState({});
-  const [stockData, setStockData] = useState({});   // stock real por código de producto
+  const [stockData, setStockData] = useState({});
 
-  // Cargar carrito guardado
   useEffect(() => {
     const saved = localStorage.getItem('cart');
     if (saved) setCart(JSON.parse(saved));
@@ -25,10 +24,6 @@ export const CartProvider = ({ children }) => {
     localStorage.setItem('cart', JSON.stringify(cart));
   }, [cart]);
 
-  /**
-   * Carga el stock real desde produccion-backend.
-   * El catálogo lo llama al montar el componente de productos.
-   */
   const cargarStock = async () => {
     try {
       const PROD_URL = import.meta.env.VITE_PROD_URL || 'http://localhost:8081';
@@ -36,9 +31,7 @@ export const CartProvider = ({ children }) => {
       if (res.ok) {
         const productos = await res.json();
         const mapa = {};
-        productos.forEach(p => {
-          mapa[p.codigo] = p.stockDisponibleWeb ?? 0;
-        });
+        productos.forEach(p => { mapa[p.codigo] = p.stockDisponibleWeb ?? 0; });
         setStockData(mapa);
       }
     } catch (e) {
@@ -53,27 +46,19 @@ export const CartProvider = ({ children }) => {
     return stock !== null && stock <= 0;
   };
 
-  /**
-   * Agrega un producto al carrito.
-   * Valida:
-   * 1. Que no supere el stock disponible para web
-   * 2. Que no supere el máximo de 15 unidades por producto
-   */
   const addToCart = (product, size = null) => {
     const stockDisponible = getStockDisponible(product.codigo);
-    
+
     setCart(prevCart => {
       const existing = prevCart.find(i => i.id === product.id && i.talla === size);
       const cantidadActual = existing ? existing.cantidad : 0;
       const nuevaCantidad = cantidadActual + 1;
 
-      // Validar tope de 15
       if (nuevaCantidad > MAX_POR_PRODUCTO) {
         alert(`Máximo ${MAX_POR_PRODUCTO} unidades por producto en pedidos web.\nPara pedidos mayores contáctenos directamente.`);
         return prevCart;
       }
 
-      // Validar stock real si está disponible
       if (stockDisponible !== null && nuevaCantidad > stockDisponible) {
         alert(`Solo hay ${stockDisponible} unidades disponibles de este producto.`);
         return prevCart;
@@ -81,9 +66,7 @@ export const CartProvider = ({ children }) => {
 
       if (existing) {
         return prevCart.map(i =>
-          i.id === product.id && i.talla === size
-            ? { ...i, cantidad: nuevaCantidad }
-            : i
+          i.id === product.id && i.talla === size ? { ...i, cantidad: nuevaCantidad } : i
         );
       }
       return [...prevCart, { ...product, cantidad: 1, talla: size }];
@@ -97,18 +80,13 @@ export const CartProvider = ({ children }) => {
   };
 
   const updateQuantity = (id, cantidad, talla = null, codigo = null) => {
-    if (cantidad <= 0) {
-      removeFromCart(id, talla);
-      return;
-    }
+    if (cantidad <= 0) { removeFromCart(id, talla); return; }
 
-    // Validar tope
     if (cantidad > MAX_POR_PRODUCTO) {
       alert(`Máximo ${MAX_POR_PRODUCTO} unidades por producto en pedidos web.`);
       return;
     }
 
-    // Validar stock real
     if (codigo) {
       const stockDisponible = getStockDisponible(codigo);
       if (stockDisponible !== null && cantidad > stockDisponible) {
@@ -117,15 +95,10 @@ export const CartProvider = ({ children }) => {
       }
     }
 
-    setCart(prev =>
-      prev.map(i => i.id === id && i.talla === talla ? { ...i, cantidad } : i)
-    );
+    setCart(prev => prev.map(i => i.id === id && i.talla === talla ? { ...i, cantidad } : i));
   };
 
-  const selectSize = (productId, size) => {
-    setSelectedSizes(prev => ({ ...prev, [productId]: size }));
-  };
-
+  const selectSize = (productId, size) => setSelectedSizes(prev => ({ ...prev, [productId]: size }));
   const getSelectedSize = (productId) => selectedSizes[productId] || null;
   const getCartItemsCount = () => cart.reduce((t, i) => t + i.cantidad, 0);
   const getCartTotal = () => cart.reduce((t, i) => t + (i.precio * i.cantidad), 0);
